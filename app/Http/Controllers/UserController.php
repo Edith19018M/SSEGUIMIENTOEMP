@@ -1,0 +1,253 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Usuario;
+use App\Models\Rol;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+class UserController extends Controller
+{
+    /**
+     * Lista de usuarios (solo Super Admin y Coordinador Técnico)
+     */
+    public function index()
+    {
+        $this->authorize('admin_or_coordinator');
+        $usuarios = Usuario::with('rol')->paginate(15);
+        return view('usuarios.index', compact('usuarios'));
+    }
+
+    /**
+     * Ver perfil del usuario actual
+     */
+    public function showProfile()
+    {
+        $usuario = auth()->user();
+
+        if (!$usuario) {
+            return redirect('/login')->with('error', 'Debe iniciar sesión para continuar.');
+        }
+
+        $usuario->load(['rol', 'region', 'municipio']);
+
+        return view('usuarios.show', compact('usuario'));
+    }
+
+    /**
+     * Ver perfil de un usuario
+     */
+    public function show(Usuario $usuario)
+    {
+        $usuario->load(['rol', 'region', 'municipio']);
+        return view('usuarios.show', compact('usuario'));
+    }
+
+    /**
+     * Editar perfil del usuario actual
+     */
+    public function editProfile()
+    {
+        $usuario = auth()->user();
+        if (!$usuario) {
+            return redirect('/login')->with('error', 'Debe iniciar sesión para continuar.');
+        }
+        return view('usuarios.edit-profile', compact('usuario'));
+    }
+
+    /**
+     * Guardar cambios del perfil
+     */
+    public function updateProfile(Request $request)
+    {
+        $usuario = auth()->user();
+
+        if (!$usuario) {
+            return redirect('/login')->with('error', 'Debe iniciar sesión para continuar.');
+        }
+
+        $validated = $request->validate([
+            'nombre' => 'required|string|max:255',
+            'apellido' => 'nullable|string|max:255',
+            'telefono' => 'nullable|string|max:20',
+            'biografia' => 'nullable|string|max:500',
+            'foto_perfil' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
+        ]);
+
+        // Manejar foto de perfil
+        if ($request->hasFile('foto_perfil')) {
+            // Eliminar foto anterior si existe
+            if ($usuario->foto_perfil && Storage::disk('public')->exists($usuario->foto_perfil)) {
+                Storage::disk('public')->delete($usuario->foto_perfil);
+            }
+
+            $path = $request->file('foto_perfil')->store('perfiles', 'public');
+            $validated['foto_perfil'] = $path;
+        }
+
+        $usuario->update($validated);
+
+        return redirect('/profile')->with('success', 'Perfil actualizado correctamente');
+    }
+
+    /**
+     * Formulario de cambio de contraseña
+     */
+    public function showChangePassword()
+    {
+        $usuario = auth()->user();
+
+        if (!$usuario) {
+            return redirect('/login')->with('error', 'Debe iniciar sesión para continuar.');
+        }
+
+        return view('usuarios.change-password');
+    }
+
+    /**
+     * Procesar cambio de contraseña
+     */
+    public function updatePassword(Request $request)
+    {
+        $request->validate([
+            'contrasena_actual' => 'required',
+            'contrasena_nueva' => 'required|string|min:8|confirmed',
+        ]);
+
+        $usuario = auth()->user();
+
+        if (!$usuario) {
+            return redirect('/login')->with('error', 'Debe iniciar sesión para continuar.');
+        }
+
+        if (!Hash::check($request->contrasena_actual, $usuario->contraseña)) {
+            return back()->withErrors(['contrasena_actual' => 'La contraseña actual es incorrecta']);
+        }
+
+        $usuario->update([
+            'contraseña' => Hash::make($request->contrasena_nueva)
+        ]);
+
+        return redirect('/profile')->with('success', 'Contraseña actualizada correctamente');
+    }
+
+    /**
+     * Mostrar formulario de recuperación de contraseña
+     */
+    public function showForgotPassword()
+    {
+        return view('auth.forgot-password');
+    }
+
+    /**
+     * Enviar enlace de recuperación
+     */
+    public function sendResetLink(Request $request)
+    {
+        $request->validate(['correo' => 'required|email']);
+
+        $usuario = Usuario::where('correo', $request->correo)->first();
+
+        if (!$usuario) {
+            return back()->withErrors(['correo' => 'No encontramos una cuenta con ese correo']);
+        }
+
+        $token = Str::random(60);
+        $usuario->update([
+            'token_recuperacion' => Hash::make($token),
+            'fecha_expiration_token' => now()->addHours(24)
+        ]);
+
+        // TODO: Enviar email con link "reset/{token}?email={correo}"
+        // Aquí iría: Mail::send(new ResetPasswordMail($usuario, $token));
+
+        return view('auth.reset-link-sent', ['email' => $usuario->correo]);
+    }
+
+    /**
+     * Mostrar formulario de reset de contraseña
+     */
+    public function showResetPassword($token)
+    {
+        return view('auth.reset-password', compact('token'));
+    }
+
+    /**
+     * Procesar reset de contraseña
+     */
+    public function resetPassword(Request $request)
+    {
+        $request->validate([
+            'correo' => 'required|email',
+            'token' => 'required',
+            'contrasena' => 'required|string|min:8|confirmed'
+        ]);
+
+        $usuario = Usuario::where('correo', $request->correo)->first();
+
+        if (!$usuario || !Hash::check($request->token, $usuario->token_recuperacion)) {
+            return back()->withErrors(['token' => 'Token inválido o expirado']);
+        }
+
+        if ($usuario->fecha_expiration_token && $usuario->fecha_expiration_token->isPast()) {
+            return back()->withErrors(['token' => 'El token ha expirado. Intenta nuevamente']);
+        }
+
+        $usuario->update([
+            'contraseña' => Hash::make($request->contrasena),
+            'token_recuperacion' => null,
+            'fecha_expiration_token' => null
+        ]);
+
+        return redirect('/login')->with('success', 'Contraseña actualizada. Inicia sesión nuevamente');
+    }
+
+    /**
+     * Editar usuario (solo admin/coordinador)
+     */
+    public function edit(Usuario $usuario)
+    {
+        $this->authorize('admin_or_coordinator');
+        $roles = Rol::all();
+        return view('usuarios.edit', compact('usuario', 'roles'));
+    }
+
+    /**
+     * Actualizar usuario (solo admin/coordinador)
+     */
+    public function update(Request $request, Usuario $usuario)
+    {
+        $this->authorize('admin_or_coordinator');
+
+        $validated = $request->validate([
+            'nombre' => 'required|string|max:255',
+            'apellido' => 'nullable|string|max:255',
+            'correo' => 'required|email|unique:usuarios,correo,' . $usuario->id_usuario . ',id_usuario',
+            'telefono' => 'nullable|string|max:20',
+            'rol_id' => 'required|exists:roles,id_rol'
+        ]);
+
+        $usuario->update($validated);
+
+        return redirect("/usuarios/{$usuario->id_usuario}")->with('success', 'Usuario actualizado correctamente');
+    }
+
+    /**
+     * Eliminar usuario
+     */
+    public function destroy(Usuario $usuario)
+    {
+        $this->authorize('admin_only');
+
+        if ($usuario->foto_perfil && Storage::disk('public')->exists($usuario->foto_perfil)) {
+            Storage::disk('public')->delete($usuario->foto_perfil);
+        }
+
+        $usuario->delete();
+
+        return redirect('/usuarios')->with('success', 'Usuario eliminado correctamente');
+    }
+}

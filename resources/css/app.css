@@ -1,0 +1,30 @@
+body {
+    background: #F5F7F6;
+    color: #2B2B2B;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    overflow-x: hidden;
+}
+
+html {
+    overflow-x: hidden;
+}
+
+/* Scrollbar personalizada */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #D9E1E0;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #2CA6A4;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #2F4F6F;
+}
+
