@@ -86,6 +86,12 @@ class UserController extends Controller
 
             $path = $request->file('foto_perfil')->store('perfiles', 'public');
             $validated['foto_perfil'] = $path;
+        } elseif ($request->has('eliminar_foto') && $request->eliminar_foto == '1') {
+            // Eliminar foto de perfil actual
+            if ($usuario->foto_perfil && Storage::disk('public')->exists($usuario->foto_perfil)) {
+                Storage::disk('public')->delete($usuario->foto_perfil);
+            }
+            $validated['foto_perfil'] = null;
         }
 
         $usuario->update($validated);

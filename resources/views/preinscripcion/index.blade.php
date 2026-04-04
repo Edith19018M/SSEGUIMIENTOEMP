@@ -11,9 +11,9 @@
     <div class="card-header">
         <h3 class="card-title"><i class="fas fa-users mr-1"></i> Gestión de Preinscripciones</h3>
         <div class="card-tools d-flex flex-wrap gap-2">
-            <form method="GET" action="/preinscripciones" class="d-flex gap-2">
-                <input type="text" name="busqueda" value="{{ request('busqueda') }}" class="form-control form-control-sm" placeholder="Buscar..." style="width: 150px;">
-                <select name="estado" class="form-control form-control-sm" style="width: 130px;">
+            <form method="GET" action="/preinscripciones" class="d-flex flex-wrap gap-2 align-items-center">
+                <input type="text" name="busqueda" value="{{ request('busqueda') }}" class="form-control form-control-sm min-w-0" placeholder="Buscar..." style="max-width: 280px;">
+                <select name="estado" class="form-control form-control-sm flex-shrink-0" style="min-width: 130px;">
                     <option value="">Todos</option>
                     <option value="pendiente" {{ request('estado') == 'pendiente' ? 'selected' : '' }}>Pendiente</option>
                     <option value="validado" {{ request('estado') == 'validado' ? 'selected' : '' }}>Validado</option>

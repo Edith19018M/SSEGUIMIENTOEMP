@@ -10,12 +10,12 @@
 <div class="card card-outline card-info">
     <div class="card-header">
         <h3 class="card-title"><i class="fas fa-rocket mr-1"></i> Lista de Emprendimientos</h3>
-        <div class="card-tools d-flex">
-            <form method="GET" action="/emprendimientos" class="mr-2">
-                <div class="input-group input-group-sm">
+        <div class="card-tools d-flex flex-wrap gap-2">
+            <form method="GET" action="/emprendimientos" class="d-flex flex-wrap gap-2 align-items-center mr-2">
+                <div class="input-group input-group-sm flex-wrap" style="min-width:0;">
                     <input type="text" name="busqueda" value="{{ request('busqueda') }}"
-                           class="form-control" placeholder="Buscar...">
-                    <select name="estado" class="form-control ml-1" style="width:130px">
+                           class="form-control min-w-0" placeholder="Buscar...">
+                    <select name="estado" class="form-control ml-1 flex-shrink-0" style="min-width:130px">
                         <option value="">Todos los estados</option>
                         <option value="pendiente" {{ request('estado') == 'pendiente' ? 'selected' : '' }}>Pendiente</option>
                         <option value="activo" {{ request('estado') == 'activo' ? 'selected' : '' }}>Activo</option>

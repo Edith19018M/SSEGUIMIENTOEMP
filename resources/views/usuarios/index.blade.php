@@ -11,10 +11,10 @@
     <div class="card-header">
         <h3 class="card-title"><i class="fas fa-users-cog mr-1"></i> Gestión de Usuarios</h3>
         <div class="card-tools d-flex flex-wrap gap-2">
-            <form method="GET" action="/usuarios" class="mr-2">
-                <div class="input-group input-group-sm">
-                    <input type="text" name="busqueda" value="{{ request('busqueda') }}" class="form-control" placeholder="Buscar...">
-                    <select name="rol_id" class="form-control ml-1" style="width:130px">
+            <form method="GET" action="/usuarios" class="d-flex flex-wrap gap-2 align-items-center mr-2">
+                <div class="input-group input-group-sm flex-wrap" style="min-width:0;">
+                    <input type="text" name="busqueda" value="{{ request('busqueda') }}" class="form-control min-w-0" placeholder="Buscar...">
+                    <select name="rol_id" class="form-control ml-1 flex-shrink-0" style="min-width:130px">
                         <option value="">Todos los roles</option>
                         @foreach($roles as $rol)
                             <option value="{{ $rol->id_rol }}" {{ request('rol_id') == $rol->id_rol ? 'selected' : '' }}>

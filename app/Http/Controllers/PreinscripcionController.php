@@ -24,8 +24,8 @@ class PreinscripcionController extends Controller
         $categorias = CategoriaEmprendimiento::all();
         $regiones = Region::all();
         $municipios = Municipio::all();
-        
-        return view('preinscripcion.create', compact('categorias', 'regiones', 'municipios'));
+
+        return view('preinscripcion.standalone', compact('categorias', 'regiones', 'municipios'));
     }
 
     /**
@@ -48,12 +48,12 @@ class PreinscripcionController extends Controller
             'region_id' => 'nullable|exists:regiones,id_region',
             'municipio_id' => 'nullable|exists:municipios,id_municipio',
             'direccion' => 'nullable|string|max:500',
-            'rol_solicitado' => 'required|in:Super Admin,Coordinador Técnico,Emprendedor'
+            'rol_solicitado' => 'nullable|in:Super Admin,Coordinador Técnico,Emprendedor'
         ]);
 
         $preinscripcion = Preinscripcion::create($validated);
 
-        return view('preinscripcion.confirmacion', compact('preinscripcion'));
+        return view('preinscripcion.confirmacion-standalone', compact('preinscripcion'));
     }
 
     /**

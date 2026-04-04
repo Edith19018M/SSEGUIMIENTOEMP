@@ -26,6 +26,8 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-        return view('dashboard', compact('stats', 'emprendimientos'));
+        $usuario = auth()->user();
+
+        return view('dashboard', compact('stats', 'emprendimientos', 'usuario'));
     }
 }

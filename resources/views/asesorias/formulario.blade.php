@@ -224,7 +224,7 @@
         <div class="form-group mt-3 mb-0">
             <label class="small text-muted">Otro (especificar):</label>
             <input type="text" name="tematica_otro" class="form-control form-control-sm"
-                   placeholder="Temática no listada..." value="{{ old('tematica_otro') }}" style="max-width:400px;">
+                   placeholder="Temática no listada..." value="{{ old('tematica_otro') }}" style="width: 100%; max-width: 100%;">
         </div>
     </div>
 </div>

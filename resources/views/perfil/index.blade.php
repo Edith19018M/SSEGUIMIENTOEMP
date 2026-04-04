@@ -8,6 +8,36 @@
 @endsection
 
 @section('content')
+<!-- Sección de Bienvenida con Perfil -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card card-outline card-primary">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="mr-3">
+                        @if($usuario && $usuario->foto_url)
+                            <img src="{{ $usuario->foto_url }}" alt="Foto de perfil" class="img-circle" width="80" height="80" style="object-fit: cover;">
+                        @else
+                            <div class="img-circle bg-primary d-flex align-items-center justify-content-center" style="width:80px; height:80px; color:white; font-weight:bold; font-size:28px;">
+                                {{ $usuario ? $usuario->iniciales : 'U' }}
+                            </div>
+                        @endif
+                    </div>
+                    <div>
+                        <h3 class="mb-1">¡Bienvenido{{ $usuario ? ', ' . $usuario->nombre : '' }}!</h3>
+                        <p class="mb-0 text-muted">
+                            {{ $usuario && $usuario->rol ? 'Rol: ' . $usuario->rol->nombre_rol : 'Sistema de Seguimiento de Emprendedores' }}
+                        </p>
+                        <small class="text-muted">
+                            {{ now()->format('l, d F Y') }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="row">
     <div class="col-md-8">
 

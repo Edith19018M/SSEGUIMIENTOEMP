@@ -24,11 +24,16 @@
                 <a href="/mi-perfil" class="nav-link font-weight-bold">SSISTEMALED — Emprendedores</a>
             </li>
         </ul>
-        <ul class="navbar-nav ml-auto">
+        @php $authUser = auth()->user(); @endphp
+    <ul class="navbar-nav ml-auto">
             <li class="nav-item">
                 <a class="nav-link" href="#">
-                    <i class="fas fa-user-circle"></i>
-                    <span class="ml-1">{{ session('usuario_nombre', 'Usuario') }}</span>
+                    @if($authUser && $authUser->foto_url)
+                        <img src="{{ $authUser->foto_url }}" alt="Foto de perfil" class="img-circle" width="28" height="28" style="object-fit: cover;">
+                    @else
+                        <i class="fas fa-user-circle"></i>
+                    @endif
+                    <span class="ml-1">{{ $authUser ? $authUser->nombre : session('usuario_nombre', 'Usuario') }}</span>
                 </a>
             </li>
             <li class="nav-item">
@@ -52,11 +57,15 @@
         <div class="sidebar">
             <div class="user-panel mt-3 pb-3 mb-3 d-flex">
                 <div class="image">
-                    <i class="fas fa-user-circle fa-2x text-white"></i>
+                    @if($authUser && $authUser->foto_url)
+                        <img src="{{ $authUser->foto_url }}" class="img-circle elevation-2" alt="Foto de perfil" style="width: 2.2rem; height: 2.2rem; object-fit: cover;">
+                    @else
+                        <i class="fas fa-user-circle fa-2x text-white"></i>
+                    @endif
                 </div>
                 <div class="info ml-2">
-                    <a href="#" class="d-block text-white">{{ session('usuario_nombre', 'Usuario') }}</a>
-                    <small class="text-muted">Emprendedor</small>
+                    <a href="#" class="d-block text-white">{{ $authUser ? $authUser->nombre : session('usuario_nombre', 'Usuario') }}</a>
+                    <small class="text-muted">{{ $authUser && $authUser->rol ? $authUser->rol->nombre_rol : session('usuario_rol', 'Emprendedor') }}</small>
                 </div>
             </div>
 

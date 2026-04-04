@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Web\AuthWebController;
 use App\Http\Controllers\Web\DashboardController;
+use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\EmprendimientoWebController;
 use App\Http\Controllers\Web\EmprendedorWebController;
 use App\Http\Controllers\Web\SeguimientoEmpWebController;
@@ -15,8 +16,10 @@ use App\Http\Controllers\Web\PerfilEmprendedorController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\PreinscripcionController;
 
+// ===== PÁGINA PRINCIPAL (pública) =====
+Route::get('/', [HomeController::class, 'index'])->name('home');
+
 // ===== AUTH (públicas) =====
-Route::get('/', fn() => redirect('/login'));
 Route::get('/login', [AuthWebController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthWebController::class, 'login']);
 Route::post('/logout', [AuthWebController::class, 'logout'])->name('logout');

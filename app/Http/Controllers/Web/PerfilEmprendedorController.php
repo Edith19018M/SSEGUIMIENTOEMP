@@ -17,8 +17,9 @@ class PerfilEmprendedorController extends Controller
         }
 
         $emprendedor = Emprendedor::with('emprendimiento')->findOrFail($emprendedorId);
+        $usuario = auth()->user();
 
-        return view('perfil.index', compact('emprendedor'));
+        return view('perfil.index', compact('emprendedor', 'usuario'));
     }
 
     public function edit()

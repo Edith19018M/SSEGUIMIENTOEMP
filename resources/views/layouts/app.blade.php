@@ -40,7 +40,7 @@
 
         html, body {
             max-width: 100vw;
-            overflow-x: hidden !important;
+            overflow-x: auto;
             overflow-y: auto;
             width: 100%;
             height: 100%;
@@ -61,11 +61,55 @@
 
         .main-sidebar {
             background: #2ca6a4 !important;
+            position: fixed !important;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 250px;
+            z-index: 1031;
+            transition: transform 0.2s ease;
         }
 
         .brand-link {
             background: #1F7A73 !important;
             color: #ffffff !important;
+        }
+
+        .wrapper,
+        .main-header,
+        .main-footer,
+        .content-wrapper {
+            margin-left: 0 !important;
+        }
+
+        .sidebar-mini .main-sidebar {
+            width: 250px !important;
+        }
+
+        .sidebar-mini:not(.sidebar-collapse) .content-wrapper,
+        .sidebar-mini:not(.sidebar-collapse) .main-header,
+        .sidebar-mini:not(.sidebar-collapse) .main-footer {
+            margin-left: 250px !important;
+            width: calc(100% - 250px) !important;
+        }
+
+        .sidebar-mini.sidebar-collapse .main-sidebar {
+            margin-left: -250px !important;
+        }
+
+        .sidebar-mini.sidebar-collapse .content-wrapper,
+        .sidebar-mini.sidebar-collapse .main-header,
+        .sidebar-mini.sidebar-collapse .main-footer {
+            margin-left: 0 !important;
+            width: 100% !important;
+        }
+
+        @media (max-width: 992px) {
+            .sidebar-mini:not(.sidebar-collapse) .content-wrapper,
+            .sidebar-mini:not(.sidebar-collapse) .main-header,
+            .sidebar-mini:not(.sidebar-collapse) .main-footer {
+                margin-left: 0 !important;
+            }
         }
 
         .sidebar-dark-primary .nav-sidebar>.nav-item>.nav-link.active, .sidebar-dark-primary .nav-sidebar>.nav-item>.nav-link:hover {
@@ -86,7 +130,7 @@
 
         .content-wrapper {
             background: var(--background) !important;
-            overflow-x: hidden !important;
+            overflow-x: auto;
             width: 100% !important;
         }
 
@@ -117,9 +161,105 @@
             white-space: normal;
         }
 
+        .min-w-0 {
+            min-width: 0 !important;
+        }
+
+        .input-group.flex-wrap {
+            flex-wrap: wrap !important;
+            gap: 0.3rem;
+        }
+
+        .card-tools form .input-group {
+            flex: 0 1 auto;
+            min-width: 0;
+            max-width: 32rem;
+        }
+
+        .card-tools form .form-control,
+        .card-tools form select {
+            min-width: 0;
+            max-width: 24rem;
+        }
+
+        .card-tools form select {
+            max-width: 220px;
+        }
+
+        /* Estilos para imágenes de perfil */
+        .img-circle {
+            border-radius: 50% !important;
+            object-fit: cover;
+            display: block !important;
+            max-width: 100% !important;
+            height: auto !important;
+        }
+
         .table-responsive .table td.text-right .btn {
             margin-left: 0.18rem;
             margin-bottom: 0.18rem;
+        }
+
+        /* Mejor visualización en pantallas pequeñas */
+        @media (max-width: 992px) {
+            .main-header .navbar-nav,
+            .main-header .navbar-nav.ml-auto {
+                flex-wrap: wrap;
+            }
+
+            .card-tools,
+            .card-tools form,
+            .card-tools .input-group,
+            .card-tools .btn {
+                width: 100%;
+            }
+
+            .card-tools .btn {
+                margin-top: 0.4rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper,
+            .wrapper {
+                min-width: 0;
+                overflow-x: hidden;
+            }
+
+            .main-header .navbar-nav .nav-item {
+                width: 100%;
+            }
+
+            .main-header .navbar-nav .nav-link {
+                display: block;
+                width: 100%;
+                padding: 0.55rem 0.75rem;
+            }
+
+            .card-tools .form-control,
+            .card-tools select,
+            .card-tools .input-group-append .btn {
+                width: 100%;
+            }
+
+            .table-responsive {
+                margin-bottom: 1rem;
+                overflow-x: auto;
+            }
+        }
+
+        @media (max-width: 576px) {
+            body {
+                padding: 0.75rem;
+            }
+
+            .main-sidebar {
+                width: 100%;
+            }
+
+            .login-card {
+                margin: 1rem auto;
+            }
         }
 
         .table-responsive .table td.text-right {
@@ -403,13 +543,26 @@
         </ul>
         <ul class="navbar-nav ml-auto">
             <!-- User Dropdown -->
+            @php $authUser = auth()->user(); @endphp
             <li class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                    <i class="fas fa-user-circle"></i>
-                    <span class="ml-1 d-none d-sm-inline">{{ session('usuario_nombre', 'Usuario') }}</span>
+                    @if($authUser && $authUser->foto_url)
+                        <img src="{{ $authUser->foto_url }}" alt="Foto de perfil" class="img-circle" width="28" height="28" style="object-fit: cover;">
+                    @else
+                        <i class="fas fa-user-circle"></i>
+                    @endif
+                    <span class="ml-1 d-none d-sm-inline">{{ $authUser ? $authUser->nombre : session('usuario_nombre', 'Usuario') }}</span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
-                    <h6 class="dropdown-header">{{ session('usuario_nombre', 'Usuario') }}</h6>
+                    <div class="dropdown-header text-center">
+                        @if($authUser && $authUser->foto_url)
+                            <img src="{{ $authUser->foto_url }}" alt="Foto de perfil" class="img-circle mb-2" width="48" height="48" style="object-fit: cover;">
+                        @else
+                            <i class="fas fa-user-circle fa-2x mb-2"></i>
+                        @endif
+                        <div>{{ $authUser ? $authUser->nombre : session('usuario_nombre', 'Usuario') }}</div>
+                        <small class="text-muted">{{ $authUser && $authUser->rol ? $authUser->rol->nombre_rol : session('usuario_rol', 'Rol') }}</small>
+                    </div>
                     <div class="dropdown-divider"></div>
                     <a class="dropdown-item" href="/profile">
                         <i class="fas fa-eye mr-2"></i> Ver Perfil
@@ -446,11 +599,15 @@
         <div class="sidebar">
             <div class="user-panel mt-3 pb-3 mb-3 d-flex">
                 <div class="image">
-                    <i class="fas fa-user-circle fa-2x text-white"></i>
+                    @if($authUser && $authUser->foto_url)
+                        <img src="{{ $authUser->foto_url }}" class="img-circle elevation-2" alt="Foto de perfil" style="width: 2.2rem; height: 2.2rem; object-fit: cover;">
+                    @else
+                        <i class="fas fa-user-circle fa-2x text-white"></i>
+                    @endif
                 </div>
                 <div class="info ml-2">
-                    <a href="#" class="d-block text-white">{{ session('usuario_nombre', 'Usuario') }}</a>
-                    <small class="text-muted">{{ session('usuario_rol', 'Rol') }}</small>
+                    <a href="#" class="d-block text-white">{{ $authUser ? $authUser->nombre : session('usuario_nombre', 'Usuario') }}</a>
+                    <small class="text-muted">{{ $authUser && $authUser->rol ? $authUser->rol->nombre_rol : session('usuario_rol', 'Rol') }}</small>
                 </div>
             </div>
             <nav class="mt-2">

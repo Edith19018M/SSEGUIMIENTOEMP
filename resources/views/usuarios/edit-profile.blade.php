@@ -50,6 +50,18 @@
                         @error('foto_perfil')
                         <span class="invalid-feedback">{{ $message }}</span>
                         @enderror
+
+                        @if($usuario && $usuario->foto_url)
+                        <div class="mt-2">
+                            <div class="custom-control custom-checkbox">
+                                <input type="checkbox" name="eliminar_foto" id="eliminar_foto" class="custom-control-input" value="1">
+                                <label class="custom-control-label text-danger" for="eliminar_foto">
+                                    <small>Eliminar foto de perfil actual</small>
+                                </label>
+                            </div>
+                        </div>
+                        @endif
+                    </div>
                     </div>
 
                     <!-- Nombre -->
@@ -113,4 +125,14 @@
 <style>
     .bg-turquoise { background-color: #2CA6A4; }
 </style>
+
+<script>
+    document.getElementById('eliminar_foto').addEventListener('change', function() {
+        if (this.checked) {
+            if (!confirm('¿Estás seguro de que quieres eliminar tu foto de perfil? Esta acción no se puede deshacer.')) {
+                this.checked = false;
+            }
+        }
+    });
+</script>
 @endsection
