@@ -14,13 +14,18 @@
         <div class="card-tools d-flex">
             <form method="GET" action="/seguimientos-emprendimiento" class="mr-2">
                 <div class="input-group input-group-sm">
-                    <select name="emprendimiento_id" class="form-control">
-                        <option value="">Todos los emprendimientos</option>
-                        @foreach($emprendimientos as $e)
-                            <option value="{{ $e->id_emprendimiento }}" {{ request('emprendimiento_id') == $e->id_emprendimiento ? 'selected' : '' }}>
-                                {{ $e->nombre }}
-                            </option>
-                        @endforeach
+                    <select name="emprendimiento_id"
+                            class="form-control"
+                            data-search-url="{{ route('buscar.emprendimientos') }}"
+                            data-placeholder="Todos los emprendimientos"
+                            data-allow-clear="true">
+                        <option value=""></option>
+                        @if(request('emprendimiento_id'))
+                            @php $selEmp = \App\Models\Emprendimiento::find(request('emprendimiento_id')) @endphp
+                            @if($selEmp)
+                                <option value="{{ $selEmp->id_emprendimiento }}" selected>{{ $selEmp->nombre }}</option>
+                            @endif
+                        @endif
                     </select>
                     <div class="input-group-append">
                         <button class="btn btn-default" type="submit"><i class="fas fa-filter"></i></button>

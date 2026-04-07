@@ -1,0 +1,99 @@
+comportamiento del sistema por roles:
+## Sistema de Roles — SSEGUIMIENTOEMP
+
+---
+
+### 🟤 Emprendedor
+**Alcance:** Solo sus propios datos
+
+| Categoría | Detalle |
+|---|---|
+| **Vistas** | Su perfil, su emprendimiento, sus asesorías, su seguimiento |
+| **Acciones** | Registrar avances de seguimiento, editar su perfil solo la informacion modificable |
+| **Restricciones** | No ve otros emprendedores, no ve incubados, puede crear otro emprendedor solo si esta asociado a su emprendimiento |
+| **Notificaciones** | Recordatorios de compromisos de seguimiento a los 5 dias pasado la asesoria  |
+
+---
+
+### 🟡 Incubado
+**Alcance:** Solo sus propios datos, sin emprendimiento real pero si uno ficticio que actua de la misma manera que uno real no es necesario crear neuvas tablas, en emprendimientos un bool "es_idea" para diferenciarlos basta
+
+| Categoría | Detalle |
+|---|---|
+| **Vistas** | Su perfil, su idea de negocio, sus asesorías, su seguimiento |
+| **Acciones** | Registrar avances, editar perfil solo la informacion modificable, describir su idea |
+| **Restricciones** | No ve emprendedores, no ve incubados, puede crear otro emprendedor solo si esta asociado a su idea |
+| **Estado especial** | Puede ser promovido a Emprendedor por Coordinador/SuperAdmin |
+| **Notificaciones** | Mismas que Emprendedor |
+
+---
+
+### 🔵 Técnico
+**Alcance:** Sus propios datos, Los emprendedores/incubados con sus respectivos emprendimientos
+
+| Categoría | Detalle |
+|---|---|
+| **Vistas** | Lista de perfiles de emprendedores e incubados, listar emprendimientos, historial de seguimientos, |
+| **Acciones** | Crear/registrar seguimientos a emprendedores e incubados agrupados por emprendimiento, agregar notas/observaciones en el mismo formulario de asesoria |
+| **Restricciones** | No ve asignados de otros técnicos, no crea usuarios, no edita perfiles ajenos salvo emprendedores e incubados |
+| **Notificaciones** | Alertas de seguimientos pendientes de emprendedores e incubados |
+
+---
+
+### 🟠 Coordinador
+**Alcance:** Todos los emprendedores, incubados y técnicos
+
+| Categoría | Detalle |
+|---|---|
+| **Vistas** | Todo lo del Técnico, lista de tecnicos |
+| **Acciones** | Crear técnicos, crear emprendedores e incubados con sus emprendimientos; hacer seguimientos; promover Incubado→Emprendedor |
+| **Restricciones** | No crea coordinadores, no gestiona cuentas (contraseñas, eliminación) |
+| **Notificaciones** | Alertas de preinscripciones pendientes, seguimientos vencidos |
+
+---
+
+### 🔴 Super Admin
+**Alcance:** Todo el sistema
+
+| Categoría | Detalle |
+|---|---|
+| **Vistas** | Todo lo anterior + panel de gestión de cuentas, logs de actividad |
+| **Acciones** | Todo lo del Coordinador + crear coordinadores, cambiar contraseñas, recuperar cuentas, eliminación débil (soft delete), reactivar cuentas eliminadas, ver auditoría de acciones |
+| **Restricciones** | Ninguna funcional |
+| **Notificaciones** | Alertas críticas del sistema, cuentas bloqueadas, errores graves |
+
+---
+
+### Clasificaciones transversales
+
+**Herencia de permisos** (de mayor a menor):
+```
+SuperAdmin ⊃ Coordinador ⊃ Técnico ⊃ Emprendedor ≈ Incubado
+```
+
+**Propiedad de datos:**
+| Rol | Ve sus datos | Ve datos de otros |
+|---|---|---|
+| Emprendedor/Incubado | ✅ | ❌ |
+| Técnico | ✅ emprendedores/incubados| ✅ todos |
+| Coordinador | ✅ todos | ✅ todos |
+| SuperAdmin | ✅ todos | ✅ todos + sistema |
+
+**Acciones sobre usuarios:**
+| Acción | Técnico | Coordinador | SuperAdmin |
+|---|---|---|---|
+| Crear Emprendedor/Incubado | ❌ | ✅ | ✅ |
+| Crear Técnico | ❌ | ✅ | ✅ |
+| Crear Coordinador | ❌ | ❌ | ✅ |
+| Cambiar contraseña ajena | ❌ | ✅ | ✅ |
+| Soft delete cuenta | ❌ | ✅ | ✅ |
+| Reactivar cuenta | ❌ | ✅ | ✅ |
+| Promover Incubado→Emprendedor | ❌ | ✅ | ✅ |
+
+**Seguimientos** (quién puede hacer a quién):
+| Quien \ A quien | Emprendedor | Incubado |
+|---|---|---|
+| Técnico (asignado) | ✅ | ✅ |
+| Coordinador | ✅ | ✅ |
+| SuperAdmin | ✅ | ✅ |
+| El mismo usuario | ✅ propio | ✅ propio |

@@ -16,15 +16,26 @@ class FormularioAsesoriaController extends Controller
      */
     public function create()
     {
-        $emprendimientos = Emprendimiento::orderBy('nombre')->get();
-
-        // Pre-seleccionar emprendimiento si el usuario es Emprendedor
+        $usuario = auth()->user();
         $emprendimientoPreseleccionado = null;
-        if (session('usuario_rol') === 'Emprendedor' && session('emprendedor_id')) {
-            $emprendimientoPreseleccionado = \App\Models\Emprendedor::find(session('emprendedor_id'))?->id_emprendimiento;
+
+        if ($usuario->esEmprendedor()) {
+            $emprendimientoPreseleccionado = $usuario->emprendedor?->id_emprendimiento;
+        } elseif ($usuario->esIncubado()) {
+            $emprendimientoPreseleccionado = $usuario->emprendimiento_id;
         }
 
-        return view('asesorias.formulario', compact('emprendimientos', 'emprendimientoPreseleccionado'));
+        $compromisosPendientes = $emprendimientoPreseleccionado
+            ? CompromisoAsesoria::whereHas('asesoria', fn($q) =>
+                    $q->where('id_emprendimiento', $emprendimientoPreseleccionado)
+                )
+                ->where('estado', '!=', 'ejecutado')
+                ->with('asesoria:id_asesoria,fecha')
+                ->orderBy('fecha')
+                ->get()
+            : collect();
+
+        return view('asesorias.formulario', compact('emprendimientoPreseleccionado', 'compromisosPendientes'));
     }
 
     /**
@@ -46,10 +57,12 @@ class FormularioAsesoriaController extends Controller
             'descripcion'         => 'nullable|string',
             'observaciones'       => 'nullable|string',
             // Seguimiento a asesoría anterior
-            'seguimiento_actividad'   => 'nullable|array',
-            'seguimiento_actividad.*' => 'nullable|string|max:500',
-            'seguimiento_estado'      => 'nullable|array',
-            'seguimiento_estado.*'    => 'nullable|string|max:100',
+            'seguimiento_id_compromiso'   => 'nullable|array',
+            'seguimiento_id_compromiso.*' => 'nullable|integer',
+            'seguimiento_actividad'       => 'nullable|array',
+            'seguimiento_actividad.*'     => 'nullable|string|max:500',
+            'seguimiento_estado'          => 'nullable|array',
+            'seguimiento_estado.*'        => 'nullable|string|max:100',
             // Compromisos nuevos
             'compromiso_actividad'    => 'nullable|array',
             'compromiso_actividad.*'  => 'nullable|string|max:500',
@@ -90,20 +103,30 @@ class FormularioAsesoriaController extends Controller
                 'observaciones'     => $obs,
             ]);
 
-            // === Crear compromisos: Seguimiento a Asesoría Anterior ===
+            // === Seguimiento a Asesoría Anterior ===
+            // Si el compromiso tiene id_compromiso → actualizar estado en el original.
+            // Si no tiene id (fila manual) → crear nuevo registro de seguimiento.
+            $segIds         = $request->seguimiento_id_compromiso ?? [];
             $segActividades = $request->seguimiento_actividad ?? [];
             $segEstados     = $request->seguimiento_estado ?? [];
 
             foreach ($segActividades as $i => $actividad) {
-                if (empty(trim($actividad ?? ''))) continue;
+                $estado = $segEstados[$i] ?? 'pendiente';
+                $idComp = $segIds[$i] ?? null;
 
-                CompromisoAsesoria::create([
-                    'id_asesoria' => $asesoria->id_asesoria,
-                    'actividad'   => '[Seguimiento anterior] ' . $actividad,
-                    'responsable' => 'Sin especificar',
-                    'fecha'       => $request->fecha,
-                    'estado'      => $segEstados[$i] ?? 'pendiente',
-                ]);
+                if ($idComp) {
+                    // Actualizar estado del compromiso original
+                    CompromisoAsesoria::where('id_compromiso', $idComp)->update(['estado' => $estado]);
+                } elseif (!empty(trim($actividad ?? ''))) {
+                    // Fila manual sin id
+                    CompromisoAsesoria::create([
+                        'id_asesoria' => $asesoria->id_asesoria,
+                        'actividad'   => '[Seguimiento anterior] ' . $actividad,
+                        'responsable' => 'Sin especificar',
+                        'fecha'       => $request->fecha,
+                        'estado'      => $estado,
+                    ]);
+                }
             }
 
             // === Crear compromisos: Nuevos compromisos ===
@@ -128,9 +151,12 @@ class FormularioAsesoriaController extends Controller
 
         $id = session('ultima_asesoria_id');
 
-        if (session('usuario_rol') === 'Emprendedor') {
-            return redirect('/mi-perfil')
-                ->with('success', 'Asesoría registrada exitosamente.');
+        $usuario = auth()->user();
+        if ($usuario->esEmprendedor()) {
+            return redirect('/mi-perfil')->with('success', 'Asesoría registrada exitosamente.');
+        }
+        if ($usuario->esIncubado()) {
+            return redirect('/mi-incubacion')->with('success', 'Asesoría registrada exitosamente.');
         }
 
         return redirect('/asesorias/' . $id)

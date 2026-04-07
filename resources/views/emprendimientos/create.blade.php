@@ -46,13 +46,20 @@
                 <div class="col-md-6">
                     <div class="form-group">
                         <label>Municipio <span class="text-danger">*</span></label>
-                        <select name="municipio_id" class="form-control @error('municipio_id') is-invalid @enderror" required>
-                            <option value="">— Seleccionar —</option>
-                            @foreach($municipios as $m)
-                                <option value="{{ $m->id_municipio }}" {{ old('municipio_id') == $m->id_municipio ? 'selected' : '' }}>
-                                    {{ $m->nombre_municipio }} ({{ $m->region->nombre_region ?? '' }})
-                                </option>
-                            @endforeach
+                        <select name="municipio_id"
+                                class="form-control @error('municipio_id') is-invalid @enderror"
+                                data-search-url="{{ route('buscar.municipios') }}"
+                                data-placeholder="— Buscar municipio —"
+                                required>
+                            <option value=""></option>
+                            @if(old('municipio_id'))
+                                @php $selMun = \App\Models\Municipio::with('region')->find(old('municipio_id')) @endphp
+                                @if($selMun)
+                                    <option value="{{ $selMun->id_municipio }}" selected>
+                                        {{ $selMun->nombre_municipio }}{{ $selMun->region ? ' (' . $selMun->region->nombre_region . ')' : '' }}
+                                    </option>
+                                @endif
+                            @endif
                         </select>
                         @error('municipio_id')<span class="invalid-feedback">{{ $message }}</span>@enderror
                     </div>
@@ -95,16 +102,18 @@
             </h3>
         </div>
         <div class="card-body">
-            <div class="row">
-                <div class="col-md-3">
-                    <div class="form-group">
-                        <label>Código <span class="text-danger">*</span></label>
-                        <input type="text" name="emp_codigo" value="{{ old('emp_codigo') }}"
-                               class="form-control @error('emp_codigo') is-invalid @enderror"
-                               placeholder="Ej. EMP-001" required>
-                        @error('emp_codigo')<span class="invalid-feedback">{{ $message }}</span>@enderror
+            <div class="row mb-2">
+                <div class="col-md-12">
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" name="emp_es_incubado" id="emp_es_incubado" value="1"
+                               {{ old('emp_es_incubado') ? 'checked' : '' }}>
+                        <label class="form-check-label" for="emp_es_incubado">
+                            Es incubado <small class="text-muted">(el código usará prefijo <strong>I-</strong> en lugar de <strong>E-</strong>)</small>
+                        </label>
                     </div>
                 </div>
+            </div>
+            <div class="row">
                 <div class="col-md-4">
                     <div class="form-group">
                         <label>Nombre <span class="text-danger">*</span></label>

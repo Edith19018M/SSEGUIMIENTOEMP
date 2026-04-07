@@ -20,27 +20,27 @@ class SeguimientoEmpWebController extends Controller
         }
 
         $seguimientos = $query->latest()->paginate(15)->withQueryString();
-        $emprendimientos = Emprendimiento::orderBy('nombre')->get();
-        return view('seguimientos-emp.index', compact('seguimientos', 'emprendimientos'));
+        return view('seguimientos-emp.index', compact('seguimientos'));
     }
 
     public function create()
     {
-        $emprendimientos = Emprendimiento::orderBy('nombre')->get();
-        return view('seguimientos-emp.create', compact('emprendimientos'));
+        return view('seguimientos-emp.create');
     }
 
     public function store(Request $request)
     {
         $request->validate([
-            'id_emprendimiento'  => 'required|exists:emprendimientos,id_emprendimiento',
-            'numero_seguimiento' => 'required|integer|min:1',
-            'fecha'              => 'required|date',
+            'id_emprendimiento' => 'required|exists:emprendimientos,id_emprendimiento',
+            'fecha'             => 'required|date',
         ]);
+
+        $siguiente = (SeguimientoEmprendimiento::where('id_emprendimiento', $request->id_emprendimiento)
+            ->max('numero_seguimiento') ?? 0) + 1;
 
         $seguimiento = SeguimientoEmprendimiento::create([
             'id_emprendimiento'  => $request->id_emprendimiento,
-            'numero_seguimiento' => $request->numero_seguimiento,
+            'numero_seguimiento' => $siguiente,
             'fecha'              => $request->fecha,
         ]);
 

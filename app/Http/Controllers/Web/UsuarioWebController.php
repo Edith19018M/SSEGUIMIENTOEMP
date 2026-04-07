@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Models\Usuario;
-use App\Models\Rol;
-use App\Models\Region;
-use App\Models\Municipio;
 use App\Models\Emprendedor;
+use App\Models\Municipio;
+use App\Models\Region;
+use App\Models\Rol;
+use App\Models\Usuario;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -29,28 +29,37 @@ class UsuarioWebController extends Controller
         }
 
         $usuarios = $query->latest()->paginate(15)->withQueryString();
-        $roles = Rol::all();
+        $roles    = Rol::all();
         return view('usuarios.index', compact('usuarios', 'roles'));
     }
 
     public function create()
     {
-        $roles = Rol::all();
+        $rolesExcluidos = [Usuario::ROLE_EMPRENDEDOR, Usuario::ROLE_INCUBADO];
+        $roles    = Rol::whereNotIn('nombre_rol', $rolesExcluidos)->get();
         $regiones = Region::orderBy('nombre_region')->get();
-        $municipios = Municipio::with('region')->orderBy('nombre_municipio')->get();
-        $emprendedores = Emprendedor::orderBy('nombre')->get();
-        return view('usuarios.create', compact('roles', 'regiones', 'municipios', 'emprendedores'));
+        return view('usuarios.create', compact('roles', 'regiones'));
     }
 
     public function store(Request $request)
     {
+        $rolesExcluidos = [Usuario::ROLE_EMPRENDEDOR, Usuario::ROLE_INCUBADO];
         $request->validate([
-            'nombre'        => 'required|string|max:100',
-            'correo'        => 'required|email|unique:usuarios,correo',
-            'contraseña'    => 'required|string|min:6|confirmed',
-            'rol_id'        => 'required|exists:roles,id_rol',
-            'region_id'     => 'nullable|exists:regiones,id_region',
-            'municipio_id'  => 'nullable|exists:municipios,id_municipio',
+            'nombre'         => 'required|string|max:100',
+            'correo'         => 'required|email|unique:usuarios,correo',
+            'contraseña'     => 'required|string|min:6|confirmed',
+            'rol_id'         => [
+                'required',
+                'exists:roles,id_rol',
+                function ($attr, $value, $fail) use ($rolesExcluidos) {
+                    $rol = Rol::find($value);
+                    if ($rol && in_array($rol->nombre_rol, $rolesExcluidos, true)) {
+                        $fail('No se puede crear un usuario con rol Emprendedor o Incubado desde aquí.');
+                    }
+                },
+            ],
+            'region_id'      => 'nullable|exists:regiones,id_region',
+            'municipio_id'   => 'nullable|exists:municipios,id_municipio',
             'emprendedor_id' => 'nullable|exists:emprendedores,id_emprendedor',
         ]);
 
@@ -69,12 +78,10 @@ class UsuarioWebController extends Controller
 
     public function edit($id)
     {
-        $usuario = Usuario::findOrFail($id);
-        $roles = Rol::all();
+        $usuario  = Usuario::with('municipio.region', 'emprendedor')->findOrFail($id);
+        $roles    = Rol::all();
         $regiones = Region::orderBy('nombre_region')->get();
-        $municipios = Municipio::with('region')->orderBy('nombre_municipio')->get();
-        $emprendedores = Emprendedor::orderBy('nombre')->get();
-        return view('usuarios.edit', compact('usuario', 'roles', 'regiones', 'municipios', 'emprendedores'));
+        return view('usuarios.edit', compact('usuario', 'roles', 'regiones'));
     }
 
     public function update(Request $request, $id)
@@ -103,10 +110,40 @@ class UsuarioWebController extends Controller
 
     public function destroy($id)
     {
-        if ($id == session('usuario_id')) {
+        if ($id == auth()->id()) {
             return back()->with('error', 'No puede eliminar su propio usuario.');
         }
         Usuario::findOrFail($id)->delete();
         return redirect('/usuarios')->with('success', 'Usuario eliminado.');
+    }
+
+    /**
+     * Activar / desactivar cuenta de usuario.
+     *
+     * Restricciones:
+     *   - Coordinador solo puede gestionar Técnico, Emprendedor e Incubado.
+     *   - Solo Admin puede activar/desactivar a otro Admin o Coordinador.
+     *   - Nadie puede desactivarse a sí mismo.
+     */
+    public function toggleStatus($id)
+    {
+        $actor   = auth()->user();
+        $objetivo = Usuario::with('rol')->findOrFail($id);
+
+        if ($actor->id_usuario === $objetivo->id_usuario) {
+            return back()->with('error', 'No puede desactivar su propia cuenta.');
+        }
+
+        // Roles que solo el Admin puede gestionar
+        $soloAdmin = [Usuario::ROLE_ADMIN, Usuario::ROLE_COORDINADOR];
+
+        if ($actor->esCoordinador() && in_array($objetivo->rol?->nombre_rol, $soloAdmin, true)) {
+            return back()->with('error', 'No tiene permisos para gestionar cuentas de Administrador o Coordinador.');
+        }
+
+        $objetivo->update(['activo' => !$objetivo->activo]);
+
+        $estado = $objetivo->activo ? 'activada' : 'desactivada';
+        return back()->with('success', "Cuenta {$estado} correctamente.");
     }
 }

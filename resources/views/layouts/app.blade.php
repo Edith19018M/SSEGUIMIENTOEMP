@@ -502,6 +502,24 @@
         }
     </style>
 
+    <!-- Select2 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap4-theme@1.0.0/dist/select2-bootstrap4.min.css">
+    <style>
+        /* Ajuste de altura y bordes para Select2 con Bootstrap 4 */
+        .select2-container--bootstrap4 .select2-selection--single {
+            height: calc(1.5em + .75rem + 2px) !important;
+        }
+        .select2-container--bootstrap4 .select2-selection--single .select2-selection__rendered {
+            line-height: calc(1.5em + .75rem) !important;
+        }
+        .select2-container--bootstrap4 .select2-selection--single .select2-selection__arrow {
+            height: calc(1.5em + .75rem) !important;
+        }
+        /* Hacerlo full-width dentro del form-group */
+        .select2-container { width: 100% !important; }
+    </style>
+
     @stack('styles')
 </head>
 <body class="hold-transition sidebar-mini layout-fixed no-motion">
@@ -538,20 +556,20 @@
                 </a>
             </li>
             <li class="nav-item d-none d-sm-inline-block">
-                <a href="/dashboard" class="nav-link font-weight-bold">SSISTEMALED — Emprendedores</a>
+                @php $authUser = auth()->user(); @endphp
+                @php $homeUrl = $authUser?->esIncubado() ? '/mi-incubacion' : ($authUser?->esEmprendedor() ? '/mi-perfil' : '/dashboard'); @endphp
+                <a href="{{ $homeUrl }}" class="nav-link font-weight-bold">SSISTEMALED — Emprendedores</a>
             </li>
         </ul>
         <ul class="navbar-nav ml-auto">
-            <!-- User Dropdown -->
-            @php $authUser = auth()->user(); @endphp
-            <li class="nav-item dropdown">
+            <!-- User Dropdown --><li class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                     @if($authUser && $authUser->foto_url)
                         <img src="{{ $authUser->foto_url }}" alt="Foto de perfil" class="img-circle" width="28" height="28" style="object-fit: cover;">
                     @else
                         <i class="fas fa-user-circle"></i>
                     @endif
-                    <span class="ml-1 d-none d-sm-inline">{{ $authUser ? $authUser->nombre : session('usuario_nombre', 'Usuario') }}</span>
+                    <span class="ml-1 d-none d-sm-inline">{{ $authUser->nombre }}</span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
                     <div class="dropdown-header text-center">
@@ -560,8 +578,8 @@
                         @else
                             <i class="fas fa-user-circle fa-2x mb-2"></i>
                         @endif
-                        <div>{{ $authUser ? $authUser->nombre : session('usuario_nombre', 'Usuario') }}</div>
-                        <small class="text-muted">{{ $authUser && $authUser->rol ? $authUser->rol->nombre_rol : session('usuario_rol', 'Rol') }}</small>
+                        <div>{{ $authUser->nombre }}</div>
+                        <small class="text-muted">{{ $authUser->rol?->nombre_rol ?? 'Sin rol' }}</small>
                     </div>
                     <div class="dropdown-divider"></div>
                     <a class="dropdown-item" href="/profile">
@@ -606,12 +624,23 @@
                     @endif
                 </div>
                 <div class="info ml-2">
-                    <a href="#" class="d-block text-white">{{ $authUser ? $authUser->nombre : session('usuario_nombre', 'Usuario') }}</a>
-                    <small class="text-muted">{{ $authUser && $authUser->rol ? $authUser->rol->nombre_rol : session('usuario_rol', 'Rol') }}</small>
+                    <a href="#" class="d-block text-white">{{ $authUser->nombre }}</a>
+                    <small class="text-muted">{{ $authUser->rol?->nombre_rol ?? 'Sin rol' }}</small>
                 </div>
             </div>
             <nav class="mt-2">
                 <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+
+                    @if($authUser->esIncubado())
+                    {{-- Sidebar reducido para Incubado --}}
+                    <li class="nav-item">
+                        <a href="/mi-incubacion" class="nav-link {{ request()->is('mi-incubacion') ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-seedling"></i>
+                            <p>Mi Incubación</p>
+                        </a>
+                    </li>
+                    @else
+                    {{-- Sidebar completo para Admin / Coordinador / Técnico / Emprendedor --}}
                     <li class="nav-item">
                         <a href="/dashboard" class="nav-link {{ request()->is('dashboard') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-tachometer-alt"></i>
@@ -630,7 +659,7 @@
                                     <p>Listar</p>
                                 </a>
                             </li>
-                            @if(session('usuario_rol') === 'Administrador')
+                            @if($authUser->esAdmin())
                             <li class="nav-item">
                                 <a href="/emprendimientos/create" class="nav-link {{ request()->is('emprendimientos/create') ? 'active' : '' }}">
                                     <i class="far fa-plus-square nav-icon"></i>
@@ -656,7 +685,7 @@
                                     <p>Registrar Asesoría</p>
                                 </a>
                             </li>
-                            @if(in_array(session('usuario_rol'), ['Administrador', 'Coordinador']))
+                            @if($authUser->esAdmin() || $authUser->esCoordinador())
                             <li class="nav-item">
                                 <a href="/asesorias" class="nav-link {{ request()->is('asesorias') ? 'active' : '' }}">
                                     <i class="far fa-circle nav-icon"></i>
@@ -672,7 +701,9 @@
                             @endif
                         </ul>
                     </li>
-                    @if(session('usuario_rol') === 'Administrador')
+                    @endif {{-- fin @else (no incubado) --}}
+
+                    @if($authUser->esAdmin())
                     <li class="nav-item has-treeview {{ request()->is('usuarios*') || request()->is('roles*') || request()->is('regiones*') || request()->is('municipios*') || request()->is('categorias*') ? 'menu-open' : '' }}">
                         <a href="#" class="nav-link {{ request()->is('usuarios*') || request()->is('roles*') || request()->is('regiones*') || request()->is('municipios*') || request()->is('categorias*') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-cog"></i>
@@ -742,11 +773,27 @@
                         <i class="fas fa-check-circle"></i> {{ session('success') }}
                     </div>
                 @endif
+                @if(session('warning'))
+                    <div class="alert alert-warning alert-dismissible">
+                        <button type="button" class="close" data-dismiss="alert">&times;</button>
+                        <i class="fas fa-exclamation-triangle"></i> {{ session('warning') }}
+                    </div>
+                @endif
                 @if(session('error'))
                     <div class="alert alert-danger alert-dismissible">
                         <button type="button" class="close" data-dismiss="alert">&times;</button>
                         <i class="fas fa-exclamation-circle"></i> {{ session('error') }}
                     </div>
+                @endif
+                @if(session('credenciales'))
+                @php $cred = session('credenciales'); @endphp
+                <div class="callout callout-info">
+                    <h5><i class="fas fa-key mr-1"></i> Credenciales de acceso del nuevo usuario</h5>
+                    <p class="mb-1"><strong>Correo:</strong> <code>{{ $cred['correo'] }}</code></p>
+                    <p class="mb-0"><strong>Contraseña:</strong> <code>{{ $cred['contrasena'] }}</code>
+                        <small class="text-muted ml-2">— el usuario deberá cambiarla en su primer ingreso</small>
+                    </p>
+                </div>
                 @endif
                 @yield('content')
             </div>
@@ -764,6 +811,83 @@
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
+<!-- Select2 -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+$(function () {
+    /**
+     * Inicializa Select2 en todos los <select> del DOM.
+     *
+     * Modos:
+     *   data-search-url  →  AJAX (mínimo 2 chars, debounce 300ms)
+     *   sin data-search-url → local (filtra las opciones ya renderizadas)
+     *
+     * Opciones extra vía atributos:
+     *   data-placeholder   → texto del placeholder
+     *   data-allow-clear   → "true" para mostrar botón de limpiar
+     *   data-minimum-input → chars mínimos para AJAX (default 0: muestra todo al abrir)
+     */
+    function initSelect2(context) {
+        context = context || document;
+
+        $(context).find('select').not('.no-select2').not('.select2-hidden-accessible').each(function () {
+            var $el       = $(this);
+            var url       = $el.data('search-url');
+            var minInput  = parseInt($el.data('minimum-input') || 0, 10);
+            var placeholder = $el.data('placeholder') || $el.find('option[value=""]').text() || '— Buscar —';
+            var allowClear  = $el.data('allow-clear') !== false;
+
+            var base = {
+                theme: 'bootstrap4',
+                language: 'es',
+                placeholder: placeholder,
+                allowClear: allowClear,
+                width: '100%',
+            };
+
+            if (url) {
+                /* ── MODO AJAX ─────────────────────────────────────── */
+                $el.select2($.extend(base, {
+                    minimumInputLength: minInput,
+                    ajax: {
+                        url: url,
+                        dataType: 'json',
+                        delay: 300,
+                        data: function (params) {
+                            return { q: params.term, page: params.page || 1 };
+                        },
+                        processResults: function (data) {
+                            return { results: data.items, pagination: { more: data.more } };
+                        },
+                        cache: true
+                    }
+                }));
+            } else {
+                /* ── MODO LOCAL ────────────────────────────────────── */
+                $el.select2($.extend(base, {
+                    minimumResultsForSearch: 6  /* oculta buscador si hay ≤5 opciones */
+                }));
+            }
+        });
+    }
+
+    /* Select2 en español */
+    $.fn.select2.defaults.set('language', {
+        errorLoading:    function () { return 'No se pudieron cargar los resultados.'; },
+        inputTooShort:   function (args) { var r = args.minimum - args.input.length; return 'Por favor ingresa ' + r + ' caracter' + (r === 1 ? '' : 'es') + ' más.'; },
+        loadingMore:     function () { return 'Cargando más resultados…'; },
+        maximumSelected: function (args) { return 'Sólo puedes seleccionar ' + args.maximum + ' elemento' + (args.maximum === 1 ? '' : 's') + '.'; },
+        noResults:       function () { return 'No se encontraron resultados.'; },
+        searching:       function () { return 'Buscando…'; },
+        removeAllItems:  function () { return 'Eliminar todos los elementos'; }
+    });
+
+    initSelect2();
+
+    /* Re-inicializar si se inyecta HTML dinámico (modales, etc.) */
+    $(document).on('s2:reinit', function (e) { initSelect2(e.detail || document); });
+});
+</script>
 @stack('scripts')
 </body>
 </html>

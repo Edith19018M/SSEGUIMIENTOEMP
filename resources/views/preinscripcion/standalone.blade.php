@@ -240,8 +240,77 @@
                     @enderror
                 </div>
 
+                {{-- ══ Tipo de registro ══ --}}
                 <h5 class="section-title">
-                    <i class="fas fa-rocket"></i> Información del Emprendimiento
+                    <i class="fas fa-tag"></i> Tipo de Solicitud
+                </h5>
+                <div class="form-group">
+                    <label>Rol solicitado</label>
+                    <select name="rol_solicitado" id="rol_solicitado" class="form-control">
+                        <option value="Emprendedor" {{ old('rol_solicitado', 'Emprendedor') === 'Emprendedor' ? 'selected' : '' }}>Emprendedor</option>
+                        <option value="Incubado"    {{ old('rol_solicitado') === 'Incubado'    ? 'selected' : '' }}>Incubado (en proceso de incubación)</option>
+                        <option value="Técnico"     {{ old('rol_solicitado') === 'Técnico'     ? 'selected' : '' }}>Técnico</option>
+                        <option value="Coordinador" {{ old('rol_solicitado') === 'Coordinador' ? 'selected' : '' }}>Coordinador</option>
+                    </select>
+                </div>
+
+                {{-- Campos adicionales solo para Incubado --}}
+                <div id="bloque-incubado" style="display:none;">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Edad</label>
+                                <input type="number" name="edad" value="{{ old('edad') }}" class="form-control" min="1" max="120">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Sexo</label>
+                                <select name="sexo" class="form-control">
+                                    <option value="">—</option>
+                                    <option value="Varón" {{ old('sexo') === 'Varón' ? 'selected' : '' }}>Varón</option>
+                                    <option value="Mujer" {{ old('sexo') === 'Mujer' ? 'selected' : '' }}>Mujer</option>
+                                    <option value="Otro"  {{ old('sexo') === 'Otro'  ? 'selected' : '' }}>Otro</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>¿Participaste en la feria de tu instituto?</label>
+                                <select name="participaste_feria" class="form-control">
+                                    <option value="">—</option>
+                                    <option value="1" {{ old('participaste_feria') == '1' ? 'selected' : '' }}>Sí</option>
+                                    <option value="0" {{ old('participaste_feria') == '0' ? 'selected' : '' }}>No</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Instituto técnico al que perteneces</label>
+                        <input type="text" name="instituto" value="{{ old('instituto') }}" class="form-control"
+                               placeholder="Ej: Instituto Tecnológico Ayacucho">
+                    </div>
+                    <div class="form-group">
+                        <label>Modalidad del emprendimiento</label>
+                        <select name="modalidad" id="preinscripcion_modalidad" class="form-control">
+                            <option value="individual" {{ old('modalidad', 'individual') === 'individual' ? 'selected' : '' }}>Individual</option>
+                            <option value="grupal"     {{ old('modalidad') === 'grupal'     ? 'selected' : '' }}>Grupal</option>
+                        </select>
+                    </div>
+                    <div id="bloque-integrantes-preinscripcion" style="display:none;">
+                        <div class="form-group">
+                            <label>Integrantes del equipo (un nombre por línea)</label>
+                            <textarea name="integrantes_grupo" class="form-control" rows="3">{{ old('integrantes_grupo') }}</textarea>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>¿Por qué quieren participar en ACTIVA TU IDEA – Capital Semilla?</label>
+                        <textarea name="motivacion" class="form-control" rows="3">{{ old('motivacion') }}</textarea>
+                    </div>
+                </div>
+
+                <h5 class="section-title">
+                    <i class="fas fa-rocket"></i> Información del Emprendimiento / Idea de Negocio
                 </h5>
 
                 <div class="form-group">
@@ -344,10 +413,6 @@
                     <strong>Importante:</strong> Al enviar este formulario, tus datos serán revisados por nuestro equipo técnico.
                     Recibirás un correo electrónico con la confirmación de tu preinscripción y los siguientes pasos.
                 </div>
-                    <i class="fas fa-info-circle"></i>
-                    <strong>Importante:</strong> Al enviar este formulario, tus datos serán revisados por nuestro equipo técnico.
-                    Recibirás un correo electrónico con la confirmación de tu preinscripción y los siguientes pasos.
-                </div>
 
                 <button type="submit" class="btn-submit">
                     <i class="fas fa-paper-plane"></i> Enviar Preinscripción
@@ -363,5 +428,25 @@
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+$(function () {
+    function toggleIncubado() {
+        var rol = $('#rol_solicitado').val();
+        $('#bloque-incubado').toggle(rol === 'Incubado');
+    }
+
+    function toggleIntegrantes() {
+        var mod = $('#preinscripcion_modalidad').val();
+        $('#bloque-integrantes-preinscripcion').toggle(mod === 'grupal');
+    }
+
+    $('#rol_solicitado').on('change', toggleIncubado);
+    $('#preinscripcion_modalidad').on('change', toggleIntegrantes);
+
+    // Estado inicial (para old() values en validación fallida)
+    toggleIncubado();
+    toggleIntegrantes();
+});
+</script>
 </body>
 </html>

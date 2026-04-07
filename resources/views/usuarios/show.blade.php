@@ -93,6 +93,46 @@
                         <p>{{ $usuario->created_at->format('d/m/Y') }}</p>
                     </div>
                 </div>
+
+                {{-- Datos de incubación --}}
+                @if($usuario->en_incubacion)
+                <hr>
+                <div class="row mb-2">
+                    <div class="col-12">
+                        <strong><i class="fas fa-university mr-1 text-info"></i> Instituto</strong>
+                        <p>{{ $usuario->instituto ?? '—' }}</p>
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-12">
+                        <strong><i class="fas fa-lightbulb mr-1 text-warning"></i> Idea de Negocio</strong>
+                        <p style="white-space: pre-wrap;">{{ $usuario->idea_negocio ?? '—' }}</p>
+                    </div>
+                </div>
+
+                @can('solo.admin')
+                <hr>
+                <p class="font-weight-bold text-success"><i class="fas fa-arrow-up mr-1"></i> Promover a Emprendedor</p>
+                <form action="{{ route('incubado.promover', $usuario->id_usuario) }}" method="POST"
+                      onsubmit="return confirm('¿Promover a {{ $usuario->nombre }} como Emprendedor? Esta acción cambiará su rol y creará su registro en el sistema.')">
+                    @csrf
+                    <div class="form-group">
+                        <label>Seleccionar Emprendimiento que gestionará <span class="text-danger">*</span></label>
+                        <select name="id_emprendimiento"
+                                class="form-control"
+                                data-search-url="{{ route('buscar.emprendimientos') }}"
+                                data-placeholder="— Buscar emprendimiento —"
+                                required>
+                            <option value=""></option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-level-up-alt mr-1"></i> Promover a Emprendedor
+                    </button>
+                </form>
+                @endcan
+                @endif
+
             </div>
         </div>
     </div>

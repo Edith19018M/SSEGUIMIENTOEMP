@@ -12,19 +12,7 @@ class AuthWebController extends Controller
     public function showLogin()
     {
         if (auth()->check()) {
-            $usuario = auth()->user();
-            $rol = $usuario->rol->nombre_rol ?? 'Sin rol';
-
-            if ($rol === 'Emprendedor') {
-                return redirect('/mi-perfil');
-            }
-
-            return redirect('/dashboard');
-        }
-
-        // Si quedan restos de sesión antigua, vaciarlos para evitar loops
-        if (session('usuario_id')) {
-            session()->flush();
+            return $this->redirectByRole(auth()->user());
         }
 
         return view('auth.login');
@@ -33,63 +21,87 @@ class AuthWebController extends Controller
     public function login(Request $request)
     {
         $request->validate([
-            'correo'    => 'required|email',
+            'correo'     => 'required|email',
             'contraseña' => 'required|string',
         ]);
 
-        $usuario = Usuario::where('correo', $request->correo)->with('rol', 'region', 'municipio')->first();
+        // withTrashed para detectar cuentas eliminadas y dar mensaje específico
+        $usuario = Usuario::withTrashed()
+            ->where('correo', $request->correo)
+            ->with('rol', 'region', 'municipio')
+            ->first();
 
         if (!$usuario || !Hash::check($request->contraseña, $usuario->contraseña)) {
-            return back()->withErrors(['correo' => 'Credenciales inválidas.'])->withInput(['correo' => $request->correo]);
+            return back()
+                ->withErrors(['correo' => 'Credenciales inválidas.'])
+                ->withInput(['correo' => $request->correo]);
         }
 
-        // Autenticar al usuario con Laravel
-        auth()->login($usuario);
-
-        $rol = $usuario->rol->nombre_rol ?? 'Sin rol';
-
-        // También mantener las sesiones manuales por compatibilidad
-        session([
-            'usuario_id'     => $usuario->id_usuario,
-            'usuario_nombre' => $usuario->nombre,
-            'usuario_rol'    => $rol,
-            'emprendedor_id' => $usuario->emprendedor_id,
-        ]);
-
-        if ($rol === 'Emprendedor') {
-            return redirect('/mi-perfil')->with('success', '¡Bienvenido, ' . $usuario->nombre . '!');
+        // Cuenta desactivada (activo=false) o eliminada (deleted_at != null)
+        if (!$usuario->estaActivo()) {
+            return back()
+                ->withErrors(['cuenta' => 'Tu cuenta ha sido desactivada. Contacta al administrador.'])
+                ->withInput(['correo' => $request->correo]);
         }
 
-        return redirect('/dashboard')->with('success', '¡Bienvenido, ' . $usuario->nombre . '!');
+        auth()->login($usuario, $request->boolean('remember'));
+
+        if ($usuario->debe_cambiar_contrasena) {
+            return redirect('/cambiar-contrasena')
+                ->with('warning', 'Por seguridad, debes cambiar tu contraseña antes de continuar.');
+        }
+
+        return $this->redirectByRole($usuario)
+            ->with('success', '¡Bienvenido, ' . $usuario->nombre . '!');
     }
 
     public function logout(Request $request)
     {
         auth()->logout();
-        session()->flush();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
         return redirect('/login')->with('success', 'Sesión cerrada correctamente.');
     }
 
     public function showChangePassword()
     {
-        return view('auth.change-password');
+        return view('usuarios.change-password');
     }
 
     public function changePassword(Request $request)
     {
         $request->validate([
-            'contraseña_actual' => 'required|string',
-            'contraseña_nueva'  => 'required|string|min:6|confirmed',
+            'contrasena_actual' => 'required|string',
+            'contrasena_nueva'  => 'required|string|min:8|confirmed',
         ]);
 
-        $usuario = Usuario::findOrFail(session('usuario_id'));
+        $usuario = auth()->user();
 
-        if (!Hash::check($request->contraseña_actual, $usuario->contraseña)) {
-            return back()->withErrors(['contraseña_actual' => 'La contraseña actual es incorrecta.']);
+        if (!Hash::check($request->contrasena_actual, $usuario->contraseña)) {
+            return back()->withErrors(['contrasena_actual' => 'La contraseña actual es incorrecta.']);
         }
 
-        $usuario->update(['contraseña' => Hash::make($request->contraseña_nueva)]);
+        $usuario->update([
+            'contraseña'              => Hash::make($request->contrasena_nueva),
+            'debe_cambiar_contrasena' => false,
+        ]);
 
-        return back()->with('success', 'Contraseña cambiada exitosamente.');
+        return $this->redirectByRole($usuario)
+            ->with('success', 'Contraseña actualizada. ¡Bienvenido, ' . $usuario->nombre . '!');
+    }
+
+    // ── Helpers ──────────────────────────────────────────────────────────
+
+    private function redirectByRole(Usuario $usuario): \Illuminate\Http\RedirectResponse
+    {
+        if ($usuario->esEmprendedor()) {
+            return redirect()->intended('/mi-perfil');
+        }
+
+        if ($usuario->esIncubado()) {
+            return redirect()->intended('/mi-incubacion');
+        }
+
+        return redirect()->intended('/dashboard');
     }
 }

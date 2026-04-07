@@ -1,7 +1,21 @@
 {
   "permissions": {
     "allow": [
-      "Bash(python -c \":*)"
+      "Bash(python -c \":*)",
+      "Bash(php artisan:*)",
+      "Bash(php -l app/Http/Controllers/BuscadorController.php app/Http/Controllers/Web/AsesoriaWebController.php app/Http/Controllers/Web/EmprendedorWebController.php app/Http/Controllers/Web/EmprendimientoWebController.php app/Http/Controllers/Web/SeguimientoEmpWebController.php app/Http/Controllers/Web/UsuarioWebController.php app/Http/Controllers/Web/FormularioAsesoriaController.php)",
+      "Bash(php -l app/Http/Controllers/Web/AsesoriaWebController.php)",
+      "Bash(php -l app/Http/Controllers/Web/EmprendedorWebController.php)",
+      "Bash(php -l app/Http/Controllers/Web/EmprendimientoWebController.php)",
+      "Bash(php -l app/Http/Controllers/Web/SeguimientoEmpWebController.php)",
+      "Bash(php -l app/Http/Controllers/Web/UsuarioWebController.php)",
+      "Bash(grep -r Middleware C:UsersHPDownloadssseguimiento_v2SSEGUIMIENTOEMP/bootstrap --include=*.php)",
+      "Bash(grep -r \"Middleware\\\\|middleware\" C:UsersHPDownloadssseguimiento_v2SSEGUIMIENTOEMP/routes --include=*.php)",
+      "Bash(for controller:*)",
+      "Bash(do echo:*)",
+      "Bash(grep -r preinscripcion.create C:UsersHPDownloadssseguimiento_v2SSEGUIMIENTOEMP --include=*.php --include=*.blade.php)",
+      "Bash(php -r \"require ''vendor/autoload.php''; echo ''Autoload OK'';\")",
+      "Bash(1:*)"
     ]
   }
 }

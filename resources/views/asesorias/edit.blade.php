@@ -19,13 +19,19 @@
                 <div class="col-md-6">
                     <div class="form-group">
                         <label>Emprendimiento <span class="text-danger">*</span></label>
-                        <select name="id_emprendimiento" class="form-control" required>
-                            @foreach($emprendimientos as $e)
-                                <option value="{{ $e->id_emprendimiento }}"
-                                    {{ old('id_emprendimiento', $asesoria->id_emprendimiento) == $e->id_emprendimiento ? 'selected' : '' }}>
-                                    {{ $e->nombre }}
-                                </option>
-                            @endforeach
+                        <select name="id_emprendimiento"
+                                class="form-control"
+                                data-search-url="{{ route('buscar.emprendimientos') }}"
+                                data-placeholder="— Buscar emprendimiento —"
+                                required>
+                            <option value=""></option>
+                            @php
+                                $selId  = old('id_emprendimiento', $asesoria->id_emprendimiento);
+                                $selEmp = $asesoria->emprendimiento ?? \App\Models\Emprendimiento::find($selId);
+                            @endphp
+                            @if($selEmp)
+                                <option value="{{ $selEmp->id_emprendimiento }}" selected>{{ $selEmp->nombre }}</option>
+                            @endif
                         </select>
                     </div>
                 </div>

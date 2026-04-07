@@ -7,6 +7,7 @@ use App\Models\Rol;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 class UserController extends Controller
@@ -14,11 +15,24 @@ class UserController extends Controller
     /**
      * Lista de usuarios (solo Super Admin y Coordinador Técnico)
      */
-    public function index()
+    public function index(Request $request)
     {
-        $this->authorize('admin_or_coordinator');
-        $usuarios = Usuario::with('rol')->paginate(15);
-        return view('usuarios.index', compact('usuarios'));
+        $query = Usuario::with('rol', 'region', 'municipio');
+
+        if ($request->filled('busqueda')) {
+            $query->where(function ($q) use ($request) {
+                $q->where('nombre', 'like', '%' . $request->busqueda . '%')
+                  ->orWhere('correo', 'like', '%' . $request->busqueda . '%');
+            });
+        }
+
+        if ($request->filled('rol_id')) {
+            $query->where('rol_id', $request->rol_id);
+        }
+
+        $usuarios = $query->latest()->paginate(15)->withQueryString();
+        $roles    = Rol::all();
+        return view('usuarios.index', compact('usuarios', 'roles'));
     }
 
     /**
@@ -134,7 +148,8 @@ class UserController extends Controller
         }
 
         $usuario->update([
-            'contraseña' => Hash::make($request->contrasena_nueva)
+            'contraseña'              => Hash::make($request->contrasena_nueva),
+            'debe_cambiar_contrasena' => false,
         ]);
 
         return redirect('/profile')->with('success', 'Contraseña actualizada correctamente');
@@ -167,8 +182,14 @@ class UserController extends Controller
             'fecha_expiration_token' => now()->addHours(24)
         ]);
 
-        // TODO: Enviar email con link "reset/{token}?email={correo}"
-        // Aquí iría: Mail::send(new ResetPasswordMail($usuario, $token));
+        $link = url("/reset-password/{$token}?correo=" . urlencode($usuario->correo));
+        Mail::raw(
+            "Hola {$usuario->nombre},\n\n" .
+            "Recibimos una solicitud para restablecer tu contraseña.\n\n" .
+            "Haz clic en el siguiente enlace (válido por 24 horas):\n{$link}\n\n" .
+            "Si no solicitaste este cambio, ignora este mensaje.",
+            fn ($m) => $m->to($usuario->correo)->subject('Recuperación de contraseña')
+        );
 
         return view('auth.reset-link-sent', ['email' => $usuario->correo]);
     }
@@ -176,9 +197,10 @@ class UserController extends Controller
     /**
      * Mostrar formulario de reset de contraseña
      */
-    public function showResetPassword($token)
+    public function showResetPassword($token, \Illuminate\Http\Request $request)
     {
-        return view('auth.reset-password', compact('token'));
+        $correo = $request->query('correo', '');
+        return view('auth.reset-password', compact('token', 'correo'));
     }
 
     /**
@@ -216,7 +238,6 @@ class UserController extends Controller
      */
     public function edit(Usuario $usuario)
     {
-        $this->authorize('admin_or_coordinator');
         $roles = Rol::all();
         return view('usuarios.edit', compact('usuario', 'roles'));
     }
@@ -226,8 +247,6 @@ class UserController extends Controller
      */
     public function update(Request $request, Usuario $usuario)
     {
-        $this->authorize('admin_or_coordinator');
-
         $validated = $request->validate([
             'nombre' => 'required|string|max:255',
             'apellido' => 'nullable|string|max:255',
@@ -246,8 +265,6 @@ class UserController extends Controller
      */
     public function destroy(Usuario $usuario)
     {
-        $this->authorize('admin_only');
-
         if ($usuario->foto_perfil && Storage::disk('public')->exists($usuario->foto_perfil)) {
             Storage::disk('public')->delete($usuario->foto_perfil);
         }

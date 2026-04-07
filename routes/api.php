@@ -30,8 +30,8 @@ use App\Http\Controllers\HistorialEmprendimientoController;
 use App\Http\Controllers\AsesoriaController;
 use App\Http\Controllers\CompromisoAsesoriaController;
 
-Route::post('auth/register', [AuthController::class, 'register']);
-Route::post('auth/login', [AuthController::class, 'login']);
+Route::post('auth/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
+Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 
 // === AUTENTICACIÓN (Con protección) ===
 Route::middleware('auth:sanctum')->group(function () {

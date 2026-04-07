@@ -5,18 +5,26 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Emprendedor;
 use App\Models\Emprendimiento;
-use App\Models\Municipio;
 use App\Models\Rol;
 use App\Models\Usuario;
+use App\Services\CodigoService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class EmprendedorWebController extends Controller
 {
+    public function __construct(private readonly CodigoService $codigoService) {}
+
     public function index(Request $request)
     {
-        $query = Emprendedor::with('emprendimiento');
+        $usuario = auth()->user();
+        $esAdmin = $usuario->esAdmin() || $usuario->esCoordinador();
+
+        $query = $esAdmin
+            ? Emprendedor::withTrashed()->with('emprendimiento')
+            : Emprendedor::with('emprendimiento');
 
         if ($request->filled('busqueda')) {
             $query->where(function ($q) use ($request) {
@@ -27,141 +35,25 @@ class EmprendedorWebController extends Controller
             });
         }
 
+        if ($request->filled('estado')) {
+            if ($request->estado === 'eliminado') {
+                $query->onlyTrashed();
+            } else {
+                $query->where('estado', $request->estado)->whereNull('deleted_at');
+            }
+        }
+
         $emprendedores = $query->latest()->paginate(15)->withQueryString();
-        return view('emprendedores.index', compact('emprendedores'));
+        return view('emprendedores.index', compact('emprendedores', 'esAdmin'));
     }
 
     public function create()
     {
-        $emprendimientos = Emprendimiento::orderBy('nombre')->get();
-        // Si viene desde la vista de un emprendimiento específico
         $emprendimiento_id = request('emprendimiento_id');
-        return view('emprendedores.create', compact('emprendimientos', 'emprendimiento_id'));
+        return view('emprendedores.create', compact('emprendimiento_id'));
     }
 
     public function store(Request $request)
-    {
-        $request->validate([
-            'id_emprendimiento' => 'required|exists:emprendimientos,id_emprendimiento',
-            'nombre'          => 'required|string|max:100',
-            'apellidos'       => 'required|string|max:100',
-            'edad'            => 'nullable|integer|min:1|max:120',
-            'sexo'            => 'nullable|in:M,F,Otro',
-            'ci'              => 'required|string|max:50|unique:emprendedores,ci',
-            'celular'         => 'nullable|string|max:20',
-            'correo'          => 'nullable|email|max:100',
-            'direccion'       => 'nullable|string|max:255',
-            'carrera'         => 'nullable|string|max:100',
-            'año_estudio'     => 'nullable|string|max:50',
-        ]);
-
-        DB::transaction(function () use ($request) {
-            $codigo = $this->generarCodigo($request->id_emprendimiento);
-
-            $emprendedor = Emprendedor::create(array_merge(
-                $request->only([
-                    'id_emprendimiento', 'nombre', 'apellidos',
-                    'edad', 'sexo', 'ci', 'celular', 'correo',
-                    'direccion', 'carrera', 'año_estudio',
-                ]),
-                ['codigo' => $codigo]
-            ));
-
-            // Auto-crear usuario con CI como correo y contraseña
-            $rolEmprendedor = Rol::where('nombre_rol', 'Emprendedor')->first();
-            if ($rolEmprendedor) {
-                Usuario::create([
-                    'nombre'         => $emprendedor->nombre . ' ' . $emprendedor->apellidos,
-                    'correo'         => $emprendedor->ci . '@emp.local',
-                    'contraseña'     => Hash::make($emprendedor->ci),
-                    'rol_id'         => $rolEmprendedor->id_rol,
-                    'emprendedor_id' => $emprendedor->id_emprendedor,
-                ]);
-            }
-        });
-
-        $destino = $request->filled('redirect_to') ? $request->redirect_to : '/emprendedores';
-        return redirect($destino)->with('success',
-            'Emprendedor registrado. Usuario creado: correo = ' . $request->ci . '@emp.local | contraseña = ' . $request->ci
-        );
-    }
-
-    public function show($id)
-    {
-        $emprendedor = Emprendedor::with('emprendimiento.categoria')->findOrFail($id);
-        return view('emprendedores.show', compact('emprendedor'));
-    }
-
-    public function edit($id)
-    {
-        $emprendedor = Emprendedor::findOrFail($id);
-        $emprendimientos = Emprendimiento::orderBy('nombre')->get();
-        return view('emprendedores.edit', compact('emprendedor', 'emprendimientos'));
-    }
-
-    private function generarCodigo(int $emprendimientoId): string
-    {
-        $emprendimiento = Emprendimiento::with('municipio')->find($emprendimientoId);
-        $municipioNombre = $emprendimiento?->municipio?->nombre_municipio ?? 'Xx';
-
-        // Abreviatura: primera letra de cada palabra, máx 3 caracteres
-        $palabras = preg_split('/\s+/', trim($municipioNombre));
-        $abrev = '';
-        foreach ($palabras as $i => $palabra) {
-            $letra = mb_strtoupper(mb_substr($palabra, 0, 1));
-            if ($i === 0) {
-                $abrev .= $letra . mb_strtolower(mb_substr($palabra, 1, 1));
-            } else {
-                $abrev .= $letra;
-            }
-        }
-
-        $año = date('Y');
-        $secuencial = Emprendedor::count() + 1;
-
-        return "E-{$año}{$abrev}{$secuencial}";
-    }
-
-    public function update(Request $request, $id)
-    {
-        $emprendedor = Emprendedor::findOrFail($id);
-
-        $request->validate([
-            'id_emprendimiento' => 'required|exists:emprendimientos,id_emprendimiento',
-            'nombre'            => 'required|string|max:100',
-            'apellidos'         => 'required|string|max:100',
-            'edad'              => 'nullable|integer|min:1|max:120',
-            'sexo'              => 'nullable|in:M,F,Otro',
-            'ci'                => 'nullable|string|max:50',
-            'celular'           => 'nullable|string|max:20',
-            'correo'            => 'nullable|email|max:100',
-            'direccion'         => 'nullable|string|max:255',
-            'carrera'           => 'nullable|string|max:100',
-            'año_estudio'       => 'nullable|string|max:50',
-        ]);
-
-        $emprendedor->update($request->only([
-            'id_emprendimiento', 'nombre', 'apellidos',
-            'edad', 'sexo', 'ci', 'celular', 'correo',
-            'direccion', 'carrera', 'año_estudio',
-        ]));
-
-        return redirect('/emprendedores/' . $id)->with('success', 'Emprendedor actualizado.');
-    }
-
-    public function destroy($id)
-    {
-        Emprendedor::findOrFail($id)->delete();
-        return redirect('/emprendedores')->with('success', 'Emprendedor eliminado.');
-    }
-
-    public function registroPublico()
-    {
-        $emprendimientos = Emprendimiento::orderBy('nombre')->get();
-        return view('emprendedores.registro-publico', compact('emprendimientos'));
-    }
-
-    public function registroPublicoStore(Request $request)
     {
         $request->validate([
             'id_emprendimiento' => 'required|exists:emprendimientos,id_emprendimiento',
@@ -175,11 +67,10 @@ class EmprendedorWebController extends Controller
             'direccion'         => 'nullable|string|max:255',
             'carrera'           => 'nullable|string|max:100',
             'año_estudio'       => 'nullable|string|max:50',
-            'contrasena'        => 'required|string|min:6|confirmed',
         ]);
 
         DB::transaction(function () use ($request) {
-            $codigo = $this->generarCodigo($request->id_emprendimiento);
+            [$codigo, $secuencial] = $this->codigoService->generarCodigo($request->id_emprendimiento);
 
             $emprendedor = Emprendedor::create(array_merge(
                 $request->only([
@@ -187,14 +78,127 @@ class EmprendedorWebController extends Controller
                     'edad', 'sexo', 'ci', 'celular', 'correo',
                     'direccion', 'carrera', 'año_estudio',
                 ]),
-                ['codigo' => $codigo]
+                ['codigo' => $codigo, 'secuencial_dept' => $secuencial, 'estado' => 'activo']
             ));
 
-            $rolEmprendedor = Rol::where('nombre_rol', 'Emprendedor')->first();
+            $rolEmprendedor = Rol::where('nombre_rol', Usuario::ROLE_EMPRENDEDOR)->firstOrFail();
+            $correoUsuario  = $emprendedor->ci . '@emp.local';
+            Usuario::create([
+                'nombre'                  => $emprendedor->nombre,
+                'apellido'                => $emprendedor->apellidos,
+                'correo'                  => $correoUsuario,
+                'contraseña'              => Hash::make($emprendedor->ci),
+                'rol_id'                  => $rolEmprendedor->id_rol,
+                'emprendedor_id'          => $emprendedor->id_emprendedor,
+                'debe_cambiar_contrasena' => true,
+            ]);
+        });
+
+        $destino = $request->filled('redirect_to') ? $request->redirect_to : '/emprendedores';
+        $correo  = $request->ci . '@emp.local';
+        return redirect($destino)
+            ->with('success', 'Emprendedor registrado correctamente.')
+            ->with('credenciales', [
+                'correo'     => $correo,
+                'contrasena' => $request->ci,
+            ]);
+    }
+
+    public function show($id)
+    {
+        $emprendedor = Emprendedor::with('emprendimiento.categoria')->findOrFail($id);
+        return view('emprendedores.show', compact('emprendedor'));
+    }
+
+    public function edit($id)
+    {
+        $emprendedor = Emprendedor::with('emprendimiento')->findOrFail($id);
+        return view('emprendedores.edit', compact('emprendedor'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $emprendedor = Emprendedor::findOrFail($id);
+
+        $request->validate([
+            'edad'      => 'nullable|integer|min:1|max:120',
+            'celular'   => 'nullable|string|max:20',
+            'correo'    => 'nullable|email|max:100',
+            'direccion' => 'nullable|string|max:255',
+        ]);
+
+        $emprendedor->update($request->only(['edad', 'celular', 'correo', 'direccion']));
+
+        return redirect('/emprendedores/' . $id)->with('success', 'Datos de contacto actualizados.');
+    }
+
+    public function destroy($id)
+    {
+        Emprendedor::findOrFail($id)->delete();
+        return back()->with('success', 'Emprendedor dado de baja del sistema.');
+    }
+
+    public function restore($id)
+    {
+        Emprendedor::withTrashed()->findOrFail($id)->restore();
+        return back()->with('success', 'Emprendedor restaurado.');
+    }
+
+    public function cambiarEstado(Request $request, $id)
+    {
+        $request->validate([
+            'estado' => 'required|in:activo,inactivo,abandono,egresado',
+        ]);
+
+        Emprendedor::withTrashed()->findOrFail($id)->update(['estado' => $request->estado]);
+        return back()->with('success', 'Estado actualizado a "' . $request->estado . '".');
+    }
+
+    public function registroPublico()
+    {
+        $emprendimientos = Emprendimiento::real()->orderBy('nombre')->get(['id_emprendimiento', 'nombre']);
+        return view('emprendedores.registro-publico', compact('emprendimientos'));
+    }
+
+    public function registroPublicoStore(Request $request)
+    {
+        $request->validate([
+            'id_emprendimiento' => 'required|exists:emprendimientos,id_emprendimiento',
+            'nombre'            => 'required|string|max:100',
+            'apellidos'         => 'required|string|max:100',
+            'edad'              => 'nullable|integer|min:1|max:120',
+            'sexo'              => 'nullable|in:M,F,Otro',
+            'ci'                => 'required|string|max:50|unique:emprendedores,ci',
+            'celular'           => 'nullable|string|max:20',
+            'correo'            => 'nullable|email|max:100|unique:usuarios,correo',
+            'direccion'         => 'nullable|string|max:255',
+            'carrera'           => 'nullable|string|max:100',
+            'año_estudio'       => 'nullable|string|max:50',
+            'contrasena'        => 'required|string|min:6|confirmed',
+        ]);
+
+        $correoUsuario = $request->filled('correo')
+            ? $request->correo
+            : $request->ci . '@emp.local';
+
+        DB::transaction(function () use ($request, $correoUsuario) {
+            [$codigo, $secuencial] = $this->codigoService->generarCodigo($request->id_emprendimiento);
+
+            $emprendedor = Emprendedor::create(array_merge(
+                $request->only([
+                    'id_emprendimiento', 'nombre', 'apellidos',
+                    'edad', 'sexo', 'ci', 'celular', 'correo',
+                    'direccion', 'carrera', 'año_estudio',
+                ]),
+                ['codigo' => $codigo, 'secuencial_dept' => $secuencial, 'estado' => 'activo']
+            ));
+
+            $rolEmprendedor = Rol::where('nombre_rol', Usuario::ROLE_EMPRENDEDOR)->first();
             if ($rolEmprendedor) {
                 Usuario::create([
-                    'nombre'         => $emprendedor->nombre . ' ' . $emprendedor->apellidos,
-                    'correo'         => $emprendedor->ci . '@emp.local',
+                    'nombre'         => $emprendedor->nombre,
+                    'apellido'       => $emprendedor->apellidos,
+                    'correo'         => $correoUsuario,
                     'contraseña'     => Hash::make($request->contrasena),
                     'rol_id'         => $rolEmprendedor->id_rol,
                     'emprendedor_id' => $emprendedor->id_emprendedor,
@@ -203,7 +207,7 @@ class EmprendedorWebController extends Controller
         });
 
         return redirect('/login')->with('success',
-            'Registro exitoso. Tu usuario es: ' . $request->ci . '@emp.local'
+            'Registro exitoso. Tu usuario de acceso es: ' . $correoUsuario
         );
     }
 }

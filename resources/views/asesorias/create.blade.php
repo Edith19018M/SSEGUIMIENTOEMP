@@ -19,14 +19,19 @@
                 <div class="col-md-6">
                     <div class="form-group">
                         <label>Emprendimiento <span class="text-danger">*</span></label>
-                        <select name="id_emprendimiento" class="form-control @error('id_emprendimiento') is-invalid @enderror" required>
-                            <option value="">— Seleccionar —</option>
-                            @foreach($emprendimientos as $e)
-                                <option value="{{ $e->id_emprendimiento }}"
-                                    {{ (old('id_emprendimiento') ?? request('emprendimiento_id')) == $e->id_emprendimiento ? 'selected' : '' }}>
-                                    {{ $e->nombre }}
-                                </option>
-                            @endforeach
+                        <select name="id_emprendimiento"
+                                class="form-control @error('id_emprendimiento') is-invalid @enderror"
+                                data-search-url="{{ route('buscar.emprendimientos') }}"
+                                data-placeholder="— Buscar emprendimiento —"
+                                required>
+                            <option value=""></option>
+                            @php $selId = old('id_emprendimiento') ?? request('emprendimiento_id') @endphp
+                            @if($selId)
+                                @php $selEmp = \App\Models\Emprendimiento::find($selId) @endphp
+                                @if($selEmp)
+                                    <option value="{{ $selEmp->id_emprendimiento }}" selected>{{ $selEmp->nombre }}</option>
+                                @endif
+                            @endif
                         </select>
                         @error('id_emprendimiento')<span class="invalid-feedback">{{ $message }}</span>@enderror
                     </div>

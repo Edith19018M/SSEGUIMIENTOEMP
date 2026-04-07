@@ -45,14 +45,21 @@
                 <div class="col-md-6">
                     <div class="form-group">
                         <label>Municipio <span class="text-danger">*</span></label>
-                        <select name="municipio_id" class="form-control @error('municipio_id') is-invalid @enderror" required>
-                            <option value="">— Seleccionar —</option>
-                            @foreach($municipios as $m)
-                                <option value="{{ $m->id_municipio }}"
-                                    {{ old('municipio_id', $emprendimiento->municipio_id) == $m->id_municipio ? 'selected' : '' }}>
-                                    {{ $m->nombre_municipio }} ({{ $m->region->nombre_region ?? '' }})
+                        <select name="municipio_id"
+                                class="form-control @error('municipio_id') is-invalid @enderror"
+                                data-search-url="{{ route('buscar.municipios') }}"
+                                data-placeholder="— Buscar municipio —"
+                                required>
+                            <option value=""></option>
+                            @php
+                                $selId  = old('municipio_id', $emprendimiento->municipio_id);
+                                $selMun = $emprendimiento->municipio ?? \App\Models\Municipio::with('region')->find($selId);
+                            @endphp
+                            @if($selMun)
+                                <option value="{{ $selMun->id_municipio }}" selected>
+                                    {{ $selMun->nombre_municipio }}{{ $selMun->region ? ' (' . $selMun->region->nombre_region . ')' : '' }}
                                 </option>
-                            @endforeach
+                            @endif
                         </select>
                         @error('municipio_id')<span class="invalid-feedback">{{ $message }}</span>@enderror
                     </div>

@@ -1,0 +1,231 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:jr="http://openrosa.org/javarosa" xmlns:orx="http://openrosa.org/xforms" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>INSCRIPCIONES</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <a3RSw5dRSDmyu9iryzjEjQ id="a3RSw5dRSDmyu9iryzjEjQ">
+          <start/>
+          <end/>
+          <Nombres_y_Apellidos/>
+          <Edad/>
+          <Sexo/>
+          <Celular/>
+          <Instituto_t_cnico_al_que_pertenece/>
+          <Carrera_t_cnica/>
+          <_Participaste_en_la_erna_de_tu_instituto/>
+          <Nombre_del_emprendim_to_o_idea_de_negocio/>
+          <_Tu_emprendimiento_es_individu/>
+          <Si_es_grupal_por_favor_indica/>
+          <Nombres_y_Apellidos_2/>
+          <Nombres_y_Apellidos_3/>
+          <Nombres_y_Apellidos_4/>
+          <Breve_descripci_n_de_o_o_idea_del_negocio/>
+          <_Qu_modalidad_de_entrevista_prefieres/>
+          <_En_qu_horario_te_r_alizar_la_entrevista/>
+          <_Por_qu_quieren_par_EA_Capital_Semilla/>
+          <meta>
+            <instanceID/>
+          </meta>
+        </a3RSw5dRSDmyu9iryzjEjQ>
+      </instance>
+      <instance id="aa23g29">
+        <root>
+          <item>
+            <name>mujer</name>
+            <label>Mujer </label>
+          </item>
+          <item>
+            <name>var_n</name>
+            <label>Varón</label>
+          </item>
+        </root>
+      </instance>
+      <instance id="os0xe52">
+        <root>
+          <item>
+            <name>instituto_tecnol_gico_ayacucho</name>
+            <label>Instituto Tecnológico Ayacucho</label>
+          </item>
+          <item>
+            <name>instituto_tecnol_gico_bolivia_mar</name>
+            <label>Instituto Tecnológico Bolivia Mar</label>
+          </item>
+          <item>
+            <name>instituto_tecnol_gico_isec_la_paz</name>
+            <label>Instituto Tecnológico ISEC La Paz</label>
+          </item>
+        </root>
+      </instance>
+      <instance id="zb5zc66">
+        <root>
+          <item>
+            <name>gastronom_a</name>
+            <label>Gastronomía</label>
+          </item>
+          <item>
+            <name>sistemas_inform_ticos</name>
+            <label>Sistemas Informáticos</label>
+          </item>
+          <item>
+            <name>electr_nica</name>
+            <label>Electrónica</label>
+          </item>
+        </root>
+      </instance>
+      <instance id="zi2va93">
+        <root>
+          <item>
+            <name>si</name>
+            <label>Si</label>
+          </item>
+          <item>
+            <name>no</name>
+            <label>No</label>
+          </item>
+        </root>
+      </instance>
+      <instance id="zf9gr49">
+        <root>
+          <item>
+            <name>individual</name>
+            <label>Individual</label>
+          </item>
+          <item>
+            <name>grupal</name>
+            <label>Grupal</label>
+          </item>
+        </root>
+      </instance>
+      <instance id="gn2wz53">
+        <root>
+          <item>
+            <name>virtual</name>
+            <label>Virtual</label>
+          </item>
+          <item>
+            <name>presencial</name>
+            <label>Presencial</label>
+          </item>
+        </root>
+      </instance>
+      <instance id="tp6qa72">
+        <root>
+          <item>
+            <name>ma_ana</name>
+            <label>Mañana</label>
+          </item>
+          <item>
+            <name>tarde</name>
+            <label>Tarde</label>
+          </item>
+          <item>
+            <name>noche</name>
+            <label>Noche</label>
+          </item>
+        </root>
+      </instance>
+      <bind nodeset="/a3RSw5dRSDmyu9iryzjEjQ/start" jr:preload="timestamp" type="dateTime" jr:preloadParams="start"/>
+      <bind nodeset="/a3RSw5dRSDmyu9iryzjEjQ/end" jr:preload="timestamp" type="dateTime" jr:preloadParams="end"/>
+      <bind nodeset="/a3RSw5dRSDmyu9iryzjEjQ/Nombres_y_Apellidos" type="string" required="true()"/>
+      <bind nodeset="/a3RSw5dRSDmyu9iryzjEjQ/Edad" type="string" required="true()"/>
+      <bind nodeset="/a3RSw5dRSDmyu9iryzjEjQ/Sexo" type="string" required="true()"/>
+      <bind nodeset="/a3RSw5dRSDmyu9iryzjEjQ/Celular" type="string" required="true()"/>
+      <bind nodeset="/a3RSw5dRSDmyu9iryzjEjQ/Instituto_t_cnico_al_que_pertenece" type="string" required="true()"/>
+      <bind nodeset="/a3RSw5dRSDmyu9iryzjEjQ/Carrera_t_cnica" type="string" required="true()"/>
+      <bind nodeset="/a3RSw5dRSDmyu9iryzjEjQ/_Participaste_en_la_erna_de_tu_instituto" type="string" required="false()"/>
+      <bind nodeset="/a3RSw5dRSDmyu9iryzjEjQ/Nombre_del_emprendim_to_o_idea_de_negocio" type="string" required="true()"/>
+      <bind nodeset="/a3RSw5dRSDmyu9iryzjEjQ/_Tu_emprendimiento_es_individu" type="string" required="true()"/>
+      <bind nodeset="/a3RSw5dRSDmyu9iryzjEjQ/Si_es_grupal_por_favor_indica" type="string" relevant=" /a3RSw5dRSDmyu9iryzjEjQ/_Tu_emprendimiento_es_individu  = 'grupal'" required="false()"/>
+      <bind nodeset="/a3RSw5dRSDmyu9iryzjEjQ/Nombres_y_Apellidos_2" type="string" relevant=" /a3RSw5dRSDmyu9iryzjEjQ/_Tu_emprendimiento_es_individu  = 'grupal'" required="false()"/>
+      <bind nodeset="/a3RSw5dRSDmyu9iryzjEjQ/Nombres_y_Apellidos_3" type="string" relevant=" /a3RSw5dRSDmyu9iryzjEjQ/_Tu_emprendimiento_es_individu  = 'grupal'" required="false()"/>
+      <bind nodeset="/a3RSw5dRSDmyu9iryzjEjQ/Nombres_y_Apellidos_4" type="string" relevant=" /a3RSw5dRSDmyu9iryzjEjQ/_Tu_emprendimiento_es_individu  = 'grupal'" required="false()"/>
+      <bind nodeset="/a3RSw5dRSDmyu9iryzjEjQ/Breve_descripci_n_de_o_o_idea_del_negocio" type="string" required="true()"/>
+      <bind nodeset="/a3RSw5dRSDmyu9iryzjEjQ/_Qu_modalidad_de_entrevista_prefieres" type="string" required="true()"/>
+      <bind nodeset="/a3RSw5dRSDmyu9iryzjEjQ/_En_qu_horario_te_r_alizar_la_entrevista" type="string" required="true()"/>
+      <bind nodeset="/a3RSw5dRSDmyu9iryzjEjQ/_Por_qu_quieren_par_EA_Capital_Semilla" type="string" required="true()"/>
+      <bind nodeset="/a3RSw5dRSDmyu9iryzjEjQ/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/a3RSw5dRSDmyu9iryzjEjQ/Nombres_y_Apellidos">
+      <label>Nombres y Apellidos</label>
+    </input>
+    <input ref="/a3RSw5dRSDmyu9iryzjEjQ/Edad">
+      <label>Edad</label>
+    </input>
+    <select1 ref="/a3RSw5dRSDmyu9iryzjEjQ/Sexo">
+      <label>Sexo</label>
+      <itemset nodeset="instance('aa23g29')/root/item">
+        <value ref="name"/>
+        <label ref="label"/>
+      </itemset>
+    </select1>
+    <input ref="/a3RSw5dRSDmyu9iryzjEjQ/Celular">
+      <label>Celular</label>
+    </input>
+    <select1 ref="/a3RSw5dRSDmyu9iryzjEjQ/Instituto_t_cnico_al_que_pertenece">
+      <label>Instituto técnico al que pertenece:</label>
+      <itemset nodeset="instance('os0xe52')/root/item">
+        <value ref="name"/>
+        <label ref="label"/>
+      </itemset>
+    </select1>
+    <select1 ref="/a3RSw5dRSDmyu9iryzjEjQ/Carrera_t_cnica">
+      <label>Carrera técnica:</label>
+      <itemset nodeset="instance('zb5zc66')/root/item">
+        <value ref="name"/>
+        <label ref="label"/>
+      </itemset>
+    </select1>
+    <select1 ref="/a3RSw5dRSDmyu9iryzjEjQ/_Participaste_en_la_erna_de_tu_instituto">
+      <label>¿Participaste en la feria productiva interna de tu instituto?</label>
+      <itemset nodeset="instance('zi2va93')/root/item">
+        <value ref="name"/>
+        <label ref="label"/>
+      </itemset>
+    </select1>
+    <input ref="/a3RSw5dRSDmyu9iryzjEjQ/Nombre_del_emprendim_to_o_idea_de_negocio">
+      <label>Nombre del emprendimiento o idea de negocio:</label>
+    </input>
+    <select1 ref="/a3RSw5dRSDmyu9iryzjEjQ/_Tu_emprendimiento_es_individu">
+      <label>¿Tu emprendimiento es individual o grupal?</label>
+      <itemset nodeset="instance('zf9gr49')/root/item">
+        <value ref="name"/>
+        <label ref="label"/>
+      </itemset>
+    </select1>
+    <input ref="/a3RSw5dRSDmyu9iryzjEjQ/Si_es_grupal_por_favor_indica">
+      <label>Si es grupal, por favor indica el nombre completo y de los otros integrantes del equipo, Nombres y Apellidos 1:</label>
+    </input>
+    <input ref="/a3RSw5dRSDmyu9iryzjEjQ/Nombres_y_Apellidos_2">
+      <label>Nombres y Apellidos 2:</label>
+    </input>
+    <input ref="/a3RSw5dRSDmyu9iryzjEjQ/Nombres_y_Apellidos_3">
+      <label>Nombres y Apellidos 3:</label>
+    </input>
+    <input ref="/a3RSw5dRSDmyu9iryzjEjQ/Nombres_y_Apellidos_4">
+      <label>Nombres y Apellidos 4:</label>
+    </input>
+    <input ref="/a3RSw5dRSDmyu9iryzjEjQ/Breve_descripci_n_de_o_o_idea_del_negocio">
+      <label>Breve descripción del emprendimiento o idea del negocio</label>
+    </input>
+    <select1 ref="/a3RSw5dRSDmyu9iryzjEjQ/_Qu_modalidad_de_entrevista_prefieres">
+      <label>¿Qué modalidad de entrevista prefieres?</label>
+      <itemset nodeset="instance('gn2wz53')/root/item">
+        <value ref="name"/>
+        <label ref="label"/>
+      </itemset>
+    </select1>
+    <select1 ref="/a3RSw5dRSDmyu9iryzjEjQ/_En_qu_horario_te_r_alizar_la_entrevista">
+      <label>¿En qué horario te resulta más conveniente realizar la entrevista?</label>
+      <itemset nodeset="instance('tp6qa72')/root/item">
+        <value ref="name"/>
+        <label ref="label"/>
+      </itemset>
+    </select1>
+    <input ref="/a3RSw5dRSDmyu9iryzjEjQ/_Por_qu_quieren_par_EA_Capital_Semilla">
+      <label>¿Por qué quieren participar en el concurso ACTIVA TU IDEA – Capital Semilla?</label>
+    </input>
+  </h:body>
+</h:html>

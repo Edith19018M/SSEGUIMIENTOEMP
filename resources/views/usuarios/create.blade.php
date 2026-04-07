@@ -80,13 +80,20 @@
                 <div class="col-md-4">
                     <div class="form-group">
                         <label>Municipio</label>
-                        <select name="municipio_id" class="form-control">
-                            <option value="">— Sin municipio —</option>
-                            @foreach($municipios as $m)
-                                <option value="{{ $m->id_municipio }}" {{ old('municipio_id') == $m->id_municipio ? 'selected' : '' }}>
-                                    {{ $m->nombre_municipio }}
-                                </option>
-                            @endforeach
+                        <select name="municipio_id"
+                                class="form-control"
+                                data-search-url="{{ route('buscar.municipios') }}"
+                                data-placeholder="— Sin municipio —"
+                                data-allow-clear="true">
+                            <option value=""></option>
+                            @if(old('municipio_id'))
+                                @php $selMun = \App\Models\Municipio::with('region')->find(old('municipio_id')) @endphp
+                                @if($selMun)
+                                    <option value="{{ $selMun->id_municipio }}" selected>
+                                        {{ $selMun->nombre_municipio }}{{ $selMun->region ? ' (' . $selMun->region->nombre_region . ')' : '' }}
+                                    </option>
+                                @endif
+                            @endif
                         </select>
                     </div>
                 </div>
@@ -96,13 +103,21 @@
                 <div class="col-md-12">
                     <div class="form-group">
                         <label>Emprendedor Vinculado</label>
-                        <select name="emprendedor_id" class="form-control @error('emprendedor_id') is-invalid @enderror">
-                            <option value="">— Sin vincular —</option>
-                            @foreach($emprendedores as $emp)
-                                <option value="{{ $emp->id_emprendedor }}" {{ old('emprendedor_id') == $emp->id_emprendedor ? 'selected' : '' }}>
-                                    {{ $emp->nombre }} {{ $emp->apellidos }} ({{ $emp->codigo ?? 'Sin código' }})
-                                </option>
-                            @endforeach
+                        <select name="emprendedor_id"
+                                class="form-control @error('emprendedor_id') is-invalid @enderror"
+                                data-search-url="{{ route('buscar.emprendedores') }}"
+                                data-placeholder="— Sin vincular —"
+                                data-allow-clear="true">
+                            <option value=""></option>
+                            @if(old('emprendedor_id'))
+                                @php $selEmprendedor = \App\Models\Emprendedor::find(old('emprendedor_id')) @endphp
+                                @if($selEmprendedor)
+                                    <option value="{{ $selEmprendedor->id_emprendedor }}" selected>
+                                        {{ trim($selEmprendedor->nombre . ' ' . $selEmprendedor->apellidos) }}
+                                        ({{ $selEmprendedor->codigo ?? 'Sin código' }})
+                                    </option>
+                                @endif
+                            @endif
                         </select>
                         <small class="form-text text-muted">Selecciona el emprendedor al que tendrá acceso este usuario.</small>
                         @error('emprendedor_id')<span class="invalid-feedback">{{ $message }}</span>@enderror

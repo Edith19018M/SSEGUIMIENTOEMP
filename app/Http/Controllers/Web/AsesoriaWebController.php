@@ -19,14 +19,12 @@ class AsesoriaWebController extends Controller
         }
 
         $asesorias = $query->latest()->paginate(15)->withQueryString();
-        $emprendimientos = Emprendimiento::orderBy('nombre')->get();
-        return view('asesorias.index', compact('asesorias', 'emprendimientos'));
+        return view('asesorias.index', compact('asesorias'));
     }
 
     public function create()
     {
-        $emprendimientos = Emprendimiento::orderBy('nombre')->get();
-        return view('asesorias.create', compact('emprendimientos'));
+        return view('asesorias.create');
     }
 
     public function store(Request $request)
@@ -59,9 +57,8 @@ class AsesoriaWebController extends Controller
 
     public function edit($id)
     {
-        $asesoria = Asesoria::findOrFail($id);
-        $emprendimientos = Emprendimiento::orderBy('nombre')->get();
-        return view('asesorias.edit', compact('asesoria', 'emprendimientos'));
+        $asesoria = Asesoria::with('emprendimiento')->findOrFail($id);
+        return view('asesorias.edit', compact('asesoria'));
     }
 
     public function update(Request $request, $id)

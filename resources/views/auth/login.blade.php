@@ -63,13 +63,12 @@
             </div>
         @endif
 
-        @if($errors->any())
-            <div class="alert alert-danger">
-                @foreach($errors->all() as $error)
-                    <div><i class="fas fa-times-circle mr-1"></i>{{ $error }}</div>
-                @endforeach
+        @error('cuenta')
+            <div class="alert alert-warning">
+                <i class="fas fa-ban mr-1"></i>{{ $message }}
             </div>
-        @endif
+        @enderror
+
 
         <form action="/login" method="POST">
             @csrf
@@ -110,17 +109,34 @@
                 </div>
             </div>
 
+            <div class="form-group d-flex align-items-center mt-2">
+                <div class="icheck-primary mr-2">
+                    <input type="checkbox" id="remember" name="remember">
+                    <label for="remember"></label>
+                </div>
+                <label for="remember" class="mb-0" style="cursor:pointer;">Recordar sesión</label>
+            </div>
+
             <button type="submit" class="btn btn-login mt-2">
                 <i class="fas fa-sign-in-alt mr-1"></i> Iniciar Sesión
             </button>
         </form>
 
         <hr class="my-3">
-        <div class="text-center text-muted" style="font-size:0.88rem;">
-            ¿Eres emprendedor y aún no tienes cuenta?<br>
-            <a href="/registro-emprendedor" class="font-weight-bold">
-                <i class="fas fa-user-plus mr-1"></i> Regístrate aquí
-            </a>
+        <div class="text-center text-muted" style="font-size:0.85rem;">
+            ¿Aún no tienes cuenta? Regístrate como:
+        </div>
+        <div class="row mt-2" style="font-size:0.85rem;">
+            <div class="col-6 text-center">
+                <a href="/registro-emprendedor" class="btn btn-outline-warning btn-sm btn-block">
+                    <i class="fas fa-rocket mr-1"></i> Emprendedor
+                </a>
+            </div>
+            <div class="col-6 text-center">
+                <a href="/registro-incubado" class="btn btn-outline-info btn-sm btn-block">
+                    <i class="fas fa-seedling mr-1"></i> Incubado
+                </a>
+            </div>
         </div>
     </div>
 </div>

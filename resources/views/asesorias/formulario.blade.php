@@ -1,4 +1,4 @@
-@extends(session('usuario_rol') === 'Emprendedor' ? 'layouts.emprendedor' : 'layouts.app')
+@extends(auth()->user()->esEmprendedor() || auth()->user()->esIncubado() ? 'layouts.emprendedor' : 'layouts.app')
 
 @section('title', 'Formulario de Asesoría')
 @section('titulo', 'Formulario de Asesoría')
@@ -43,14 +43,21 @@
             <div class="col-md-6">
                 <div class="form-group">
                     <label>Emprendimiento <span class="text-danger">*</span></label>
-                    <select name="id_emprendimiento" class="form-control @error('id_emprendimiento') is-invalid @enderror" required>
-                        <option value="">— Seleccionar emprendimiento —</option>
-                        @foreach($emprendimientos as $emp)
-                            <option value="{{ $emp->id_emprendimiento }}" {{ old('id_emprendimiento') == $emp->id_emprendimiento ? 'selected' : '' }}>
-                                {{ $emp->nombre }}
-                                @if($emp->municipio) — {{ $emp->municipio->nombre_municipio }} @endif
+                    <select name="id_emprendimiento"
+                            class="form-control @error('id_emprendimiento') is-invalid @enderror"
+                            data-search-url="{{ route('buscar.emprendimientos') }}"
+                            data-placeholder="— Buscar emprendimiento —"
+                            required>
+                        <option value=""></option>
+                        @php
+                            $selId = old('id_emprendimiento') ?? ($emprendimientoPreseleccionado ?? null);
+                            $selEmp = $selId ? \App\Models\Emprendimiento::with('municipio')->find($selId) : null;
+                        @endphp
+                        @if($selEmp)
+                            <option value="{{ $selEmp->id_emprendimiento }}" selected>
+                                {{ $selEmp->nombre }}{{ $selEmp->municipio ? ' — ' . $selEmp->municipio->nombre_municipio : '' }}
                             </option>
-                        @endforeach
+                        @endif
                     </select>
                     @error('id_emprendimiento')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
@@ -120,23 +127,23 @@
 <div class="card card-outline card-info mt-3">
     <div class="card-body">
         <div class="section-header" style="background:#17a2b8;"><i class="fas fa-history mr-1"></i> Seguimiento a Asesoría Anterior</div>
-        <p class="text-muted small mb-3">Registra el estado de los compromisos de la asesoría anterior.</p>
+        <p class="text-muted small mb-3">Compromisos pendientes de asesorías anteriores. Actualiza su estado.</p>
 
         <div id="contenedor-seguimiento">
-            <div class="fila-dinamica row align-items-center" id="seg-fila-0">
-                <div class="col-md-8">
+            @forelse($compromisosPendientes as $comp)
+            <div class="fila-dinamica row align-items-center mb-1">
+                <input type="hidden" name="seguimiento_id_compromiso[]" value="{{ $comp->id_compromiso }}">
+                <div class="col-md-7">
                     <input type="text" name="seguimiento_actividad[]"
-                           class="form-control form-control-sm"
-                           placeholder="Descripción de la actividad / compromiso anterior">
+                           class="form-control form-control-sm bg-light"
+                           value="{{ $comp->actividad }}" readonly>
+                    <small class="text-muted">Resp: {{ $comp->responsable }} — Vence: {{ $comp->fecha?->format('d/m/Y') }}</small>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <select name="seguimiento_estado[]" class="form-control form-control-sm">
-                        <option value="">— Estado —</option>
-                        <option value="ejecutado">Ejecutado</option>
-                        <option value="en_proceso">En proceso</option>
-                        <option value="no_realizado">No realizado</option>
-                        <option value="espera">En espera</option>
-                        <option value="suspendido">Suspendido</option>
+                        @foreach(['ejecutado'=>'Ejecutado','en_proceso'=>'En proceso','no_realizado'=>'No realizado','espera'=>'En espera','suspendido'=>'Suspendido'] as $val=>$label)
+                            <option value="{{ $val }}" {{ $comp->estado === $val ? 'selected' : '' }}>{{ $label }}</option>
+                        @endforeach
                     </select>
                 </div>
                 <div class="col-md-1 text-center">
@@ -145,11 +152,14 @@
                     </button>
                 </div>
             </div>
+            @empty
+            <p class="text-muted small" id="sin-compromisos-msg">Sin compromisos pendientes para este emprendimiento.</p>
+            @endforelse
         </div>
 
         <button type="button" class="btn btn-sm btn-outline-info mt-2"
                 onclick="agregarFilaSeguimiento()">
-            <i class="fas fa-plus mr-1"></i> Agregar actividad
+            <i class="fas fa-plus mr-1"></i> Agregar actividad manual
         </button>
     </div>
 </div>
@@ -320,20 +330,22 @@
 
 @push('scripts')
 <script>
-// ── Seguimiento: agregar fila ──────────────────────────────
+// ── Seguimiento: agregar fila manual ──────────────────────
 function agregarFilaSeguimiento() {
     const contenedor = document.getElementById('contenedor-seguimiento');
+    const msg = document.getElementById('sin-compromisos-msg');
+    if (msg) msg.remove();
     const fila = document.createElement('div');
     fila.className = 'fila-dinamica row align-items-center mt-1';
     fila.innerHTML = `
-        <div class="col-md-8">
+        <input type="hidden" name="seguimiento_id_compromiso[]" value="">
+        <div class="col-md-7">
             <input type="text" name="seguimiento_actividad[]"
                    class="form-control form-control-sm"
                    placeholder="Descripción de la actividad / compromiso anterior">
         </div>
-        <div class="col-md-3">
+        <div class="col-md-4">
             <select name="seguimiento_estado[]" class="form-control form-control-sm">
-                <option value="">— Estado —</option>
                 <option value="ejecutado">Ejecutado</option>
                 <option value="en_proceso">En proceso</option>
                 <option value="no_realizado">No realizado</option>
@@ -348,6 +360,51 @@ function agregarFilaSeguimiento() {
             </button>
         </div>`;
     contenedor.appendChild(fila);
+}
+
+// ── Recargar compromisos pendientes vía AJAX ───────────────
+const urlCompromisos = '{{ route("buscar.compromisos.pendientes", ["emprendimientoId" => "__ID__"]) }}';
+
+function cargarCompromisosPendientes(empId) {
+    const contenedor = document.getElementById('contenedor-seguimiento');
+    if (!empId) {
+        contenedor.innerHTML = '<p class="text-muted small" id="sin-compromisos-msg">Sin compromisos pendientes para este emprendimiento.</p>';
+        return;
+    }
+    const url = urlCompromisos.replace('__ID__', empId);
+    $.getJSON(url, function(data) {
+        const lista = data.compromisos || [];
+        if (lista.length === 0) {
+            contenedor.innerHTML = '<p class="text-muted small" id="sin-compromisos-msg">Sin compromisos pendientes para este emprendimiento.</p>';
+            return;
+        }
+        const estadoOpts = {
+            'ejecutado':'Ejecutado','en_proceso':'En proceso',
+            'no_realizado':'No realizado','espera':'En espera','suspendido':'Suspendido'
+        };
+        contenedor.innerHTML = lista.map(c => {
+            const opts = Object.entries(estadoOpts)
+                .map(([v,l]) => `<option value="${v}" ${c.estado===v?'selected':''}>${l}</option>`)
+                .join('');
+            return `<div class="fila-dinamica row align-items-center mb-1">
+                <input type="hidden" name="seguimiento_id_compromiso[]" value="${c.id_compromiso}">
+                <div class="col-md-7">
+                    <input type="text" name="seguimiento_actividad[]" class="form-control form-control-sm bg-light"
+                           value="${c.actividad.replace(/"/g,'&quot;')}" readonly>
+                    <small class="text-muted">Resp: ${c.responsable} — Vence: ${c.fecha||'—'}</small>
+                </div>
+                <div class="col-md-4">
+                    <select name="seguimiento_estado[]" class="form-control form-control-sm">${opts}</select>
+                </div>
+                <div class="col-md-1 text-center">
+                    <button type="button" class="btn btn-sm btn-outline-danger"
+                            onclick="eliminarFila(this,'contenedor-seguimiento')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>`;
+        }).join('');
+    });
 }
 
 // ── Compromisos: agregar fila ──────────────────────────────
@@ -386,6 +443,47 @@ function eliminarFila(btn, contenedorId) {
     if (filas.length <= 1) return; // Mantener al menos una fila
     btn.closest('.fila-dinamica, .fila-dinamica-compromiso').remove();
 }
+
+// ── Auto-rellenar participantes al seleccionar emprendimiento ──
+(function () {
+    const urlBase = '{{ route("buscar.emprendedores.porEmprendimiento", ["emprendimientoId" => "__ID__"]) }}';
+    const $select = $('select[name="id_emprendimiento"]');
+    const $p2 = $('input[name="nombre_participante_2"]');
+    const $p3 = $('input[name="nombre_participante_3"]');
+
+    function cargarParticipantes(empId) {
+        if (!empId) {
+            $p2.val('').prop('placeholder', 'Ej: Juan Pérez Mamani');
+            $p3.val('').prop('placeholder', 'Ej: María Condori');
+            return;
+        }
+        const url = urlBase.replace('__ID__', empId);
+        $.getJSON(url, function (data) {
+            const lista = data.emprendedores || [];
+            $p2.val(lista[0] ? lista[0].nombre : '');
+            $p3.val(lista[1] ? lista[1].nombre : '');
+            if (!lista[0]) $p2.prop('placeholder', 'Ej: Juan Pérez Mamani');
+            if (!lista[1]) $p3.prop('placeholder', 'Ej: María Condori');
+        });
+    }
+
+    $select.on('select2:select', function (e) {
+        cargarParticipantes(e.params.data.id);
+        cargarCompromisosPendientes(e.params.data.id);
+    });
+
+    $select.on('select2:clear', function () {
+        $p2.val('');
+        $p3.val('');
+        cargarCompromisosPendientes(null);
+    });
+
+    // Si hay un emprendimiento preseleccionado y los campos están vacíos, rellenar al cargar
+    const preselId = $select.val();
+    if (preselId && !$p2.val()) {
+        cargarParticipantes(preselId);
+    }
+})();
 
 // ── Validación: al menos una temática ─────────────────────
 document.getElementById('formularioAsesoria').addEventListener('submit', function(e) {

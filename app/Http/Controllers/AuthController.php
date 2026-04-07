@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Usuario;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 
 class AuthController extends Controller
@@ -17,7 +18,7 @@ class AuthController extends Controller
         $validator = Validator::make($request->all(), [
             'nombre' => 'required|string|max:255',
             'correo' => 'required|string|email|unique:usuarios,correo',
-            'contraseña' => 'required|string|min:6|confirmed',
+            'contraseña' => 'required|string|min:8|confirmed',
             'rol_id' => 'required|integer|exists:roles,id_rol',
             'region_id' => 'required|integer|exists:regiones,id_region',
             'municipio_id' => 'required|integer|exists:municipios,id_municipio'
@@ -47,10 +48,10 @@ class AuthController extends Controller
             ], 201);
 
         } catch (\Exception $e) {
+            Log::error('AuthController@register: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Error al registrar el usuario',
-                'error' => $e->getMessage()
+                'message' => 'Error al registrar el usuario'
             ], 500);
         }
     }
@@ -92,10 +93,10 @@ class AuthController extends Controller
             ], 200);
 
         } catch (\Exception $e) {
+            Log::error('AuthController@login: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Error al iniciar sesión',
-                'error' => $e->getMessage()
+                'message' => 'Error al iniciar sesión'
             ], 500);
         }
     }
@@ -112,10 +113,10 @@ class AuthController extends Controller
                 'usuario' => $usuario->load('rol', 'region', 'municipio')
             ], 200);
         } catch (\Exception $e) {
+            Log::error('AuthController@me: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Error al obtener datos del usuario',
-                'error' => $e->getMessage()
+                'message' => 'Error al obtener datos del usuario'
             ], 500);
         }
     }
@@ -134,10 +135,10 @@ class AuthController extends Controller
             ], 200);
 
         } catch (\Exception $e) {
+            Log::error('AuthController@logout: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Error al cerrar sesión',
-                'error' => $e->getMessage()
+                'message' => 'Error al cerrar sesión'
             ], 500);
         }
     }
@@ -149,7 +150,7 @@ class AuthController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'contraseña_actual' => 'required|string',
-            'contraseña_nueva' => 'required|string|min:6|confirmed'
+            'contraseña_nueva' => 'required|string|min:8|confirmed'
         ]);
 
         if ($validator->fails()) {
@@ -176,10 +177,10 @@ class AuthController extends Controller
             ], 200);
 
         } catch (\Exception $e) {
+            Log::error('AuthController@changePassword: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Error al cambiar la contraseña',
-                'error' => $e->getMessage()
+                'message' => 'Error al cambiar la contraseña'
             ], 500);
         }
     }

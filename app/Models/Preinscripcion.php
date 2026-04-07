@@ -24,6 +24,13 @@ class Preinscripcion extends Model
         'region_id',
         'municipio_id',
         'direccion',
+        'edad',
+        'sexo',
+        'instituto',
+        'participaste_feria',
+        'modalidad',
+        'integrantes_grupo',
+        'motivacion',
         'rol_solicitado',
         'estado',
         'comentarios_validacion',
@@ -31,7 +38,9 @@ class Preinscripcion extends Model
         'fecha_validacion'
     ];
 
-    protected $dates = ['fecha_validacion'];
+    protected $casts = [
+        'fecha_validacion' => 'datetime',
+    ];
 
     /**
      * Obtiene el nombre completo

@@ -9,43 +9,72 @@
 
 @section('content')
 <div class="row">
+
+    {{-- ══ COLUMNA IZQUIERDA ══ --}}
     <div class="col-md-5">
-        <div class="card card-outline card-warning">
+
+        {{-- Bloque 1: Identidad --}}
+        <div class="card card-outline card-secondary">
             <div class="card-header">
-                <h3 class="card-title"><i class="fas fa-user mr-1"></i> Datos Personales</h3>
+                <h3 class="card-title"><i class="fas fa-id-card mr-1"></i> Datos de Identidad</h3>
                 <div class="card-tools">
-                    <a href="/emprendedores/{{ $emprendedor->id_emprendedor }}/edit" class="btn btn-sm btn-warning">
-                        <i class="fas fa-edit"></i>
-                    </a>
+                    <span class="badge badge-{{ $emprendedor->estado_badge }}">{{ ucfirst($emprendedor->estado) }}</span>
                 </div>
             </div>
             <div class="card-body">
                 <dl class="row mb-0">
                     <dt class="col-sm-5">Código</dt>
                     <dd class="col-sm-7"><span class="badge badge-warning">{{ $emprendedor->codigo }}</span></dd>
+
                     <dt class="col-sm-5">Nombre</dt>
                     <dd class="col-sm-7">{{ $emprendedor->nombre }} {{ $emprendedor->apellidos }}</dd>
+
                     <dt class="col-sm-5">CI</dt>
                     <dd class="col-sm-7">{{ $emprendedor->ci ?? '—' }}</dd>
-                    <dt class="col-sm-5">Edad</dt>
-                    <dd class="col-sm-7">{{ $emprendedor->edad ? $emprendedor->edad . ' años' : '—' }}</dd>
+
                     <dt class="col-sm-5">Sexo</dt>
                     <dd class="col-sm-7">{{ $emprendedor->sexo ?? '—' }}</dd>
-                    <dt class="col-sm-5">Celular</dt>
-                    <dd class="col-sm-7">{{ $emprendedor->celular ?? '—' }}</dd>
-                    <dt class="col-sm-5">Correo</dt>
-                    <dd class="col-sm-7">{{ $emprendedor->correo ?? '—' }}</dd>
-                    <dt class="col-sm-5">Dirección</dt>
-                    <dd class="col-sm-7">{{ $emprendedor->direccion ?? '—' }}</dd>
+
                     <dt class="col-sm-5">Carrera</dt>
                     <dd class="col-sm-7">{{ $emprendedor->carrera ?? '—' }}</dd>
+
                     <dt class="col-sm-5">Año Estudio</dt>
                     <dd class="col-sm-7">{{ $emprendedor->año_estudio ?? '—' }}</dd>
                 </dl>
             </div>
         </div>
+
+        {{-- Bloque 2: Contacto --}}
+        <div class="card card-outline card-warning mt-3">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-address-book mr-1"></i> Datos de Contacto</h3>
+                <div class="card-tools">
+                    <a href="/emprendedores/{{ $emprendedor->id_emprendedor }}/edit"
+                       class="btn btn-sm btn-warning" title="Editar contacto">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Edad</dt>
+                    <dd class="col-sm-7">{{ $emprendedor->edad ? $emprendedor->edad . ' años' : '—' }}</dd>
+
+                    <dt class="col-sm-5">Celular</dt>
+                    <dd class="col-sm-7">{{ $emprendedor->celular ?? '—' }}</dd>
+
+                    <dt class="col-sm-5">Correo</dt>
+                    <dd class="col-sm-7">{{ $emprendedor->correo ?? '—' }}</dd>
+
+                    <dt class="col-sm-5">Dirección</dt>
+                    <dd class="col-sm-7">{{ $emprendedor->direccion ?? '—' }}</dd>
+                </dl>
+            </div>
+        </div>
+
     </div>
 
+    {{-- ══ COLUMNA DERECHA ══ --}}
     <div class="col-md-7">
         <div class="card card-outline card-info">
             <div class="card-header">
@@ -84,6 +113,9 @@
             </div>
         </div>
     </div>
+
 </div>
-<a href="/emprendedores" class="btn btn-secondary"><i class="fas fa-arrow-left mr-1"></i> Volver</a>
+<a href="/emprendedores" class="btn btn-secondary mt-2">
+    <i class="fas fa-arrow-left mr-1"></i> Volver
+</a>
 @endsection

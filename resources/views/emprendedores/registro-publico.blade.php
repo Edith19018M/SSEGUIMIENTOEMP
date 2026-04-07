@@ -6,6 +6,8 @@
     <title>Registro de Emprendedor — SSISTEMALED</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap4-theme@1.0.0/dist/select2-bootstrap4.min.css">
     <style>
         body { background: #f4f6f9; }
         .registro-card { max-width: 720px; margin: 40px auto; }
@@ -104,11 +106,15 @@
 
                     <div class="form-group">
                         <label>Emprendimiento al que perteneces <span class="text-danger">*</span></label>
-                        <select name="id_emprendimiento" class="form-control" required>
-                            <option value="">— Seleccionar —</option>
-                            @foreach($emprendimientos as $e)
-                                <option value="{{ $e->id_emprendimiento }}" {{ old('id_emprendimiento') == $e->id_emprendimiento ? 'selected' : '' }}>
-                                    {{ $e->nombre }}
+                        <select name="id_emprendimiento"
+                                id="sel_emprendimiento"
+                                class="form-control"
+                                required>
+                            <option value="">— Buscar emprendimiento —</option>
+                            @foreach($emprendimientos as $emp)
+                                <option value="{{ $emp->id_emprendimiento }}"
+                                    {{ old('id_emprendimiento') == $emp->id_emprendimiento ? 'selected' : '' }}>
+                                    {{ $emp->nombre }}
                                 </option>
                             @endforeach
                         </select>
@@ -141,5 +147,16 @@
 </div>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+$(function () {
+    $('#sel_emprendimiento').select2({
+        theme: 'bootstrap4',
+        placeholder: '— Buscar emprendimiento —',
+        allowClear: true,
+        language: { noResults: function () { return 'Sin resultados'; } }
+    });
+});
+</script>
 </body>
 </html>

@@ -10,7 +10,7 @@
                 <h3 class="card-title"><i class="fas fa-key"></i> Cambiar Contraseña</h3>
             </div>
 
-            <form action="/profile/change-password" method="POST">
+            <form method="POST">
                 @csrf
                 <div class="card-body">
                     @if ($errors->any())

@@ -2,22 +2,24 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Laravel\Sanctum\HasApiTokens;
 
 class Usuario extends Authenticatable
 {
-    use HasApiTokens;
+    use HasApiTokens, SoftDeletes;
 
-    protected $table = 'usuarios';
+    protected $table      = 'usuarios';
     protected $primaryKey = 'id_usuario';
+
     protected $fillable = [
         'nombre',
         'apellido',
         'correo',
         'contraseña',
+        'activo',
         'foto_perfil',
         'telefono',
         'biografia',
@@ -25,50 +27,63 @@ class Usuario extends Authenticatable
         'region_id',
         'municipio_id',
         'emprendedor_id',
+        'emprendimiento_id',
+        'idea_negocio',
+        'en_incubacion',
+        'instituto',
         'ultimo_login',
         'token_recuperacion',
-        'fecha_expiration_token'
+        'fecha_expiration_token',
+        'debe_cambiar_contrasena',
     ];
-    protected $hidden = ['contraseña'];
-    protected $dates = ['ultimo_login', 'fecha_expiration_token'];
 
-    /**
-     * Get the password for authentication
-     */
+    protected $hidden = ['contraseña', 'remember_token'];
+
+    protected $casts = [
+        'activo'                   => 'boolean',
+        'debe_cambiar_contrasena'  => 'boolean',
+        'ultimo_login'             => 'datetime',
+        'fecha_expiration_token'   => 'datetime',
+    ];
+
+    // ── Constantes de rol ────────────────────────────────────────────────
+    const ROLE_ADMIN        = 'Administrador';
+    const ROLE_COORDINADOR  = 'Coordinador';
+    const ROLE_TECNICO      = 'Técnico';
+    const ROLE_EMPRENDEDOR  = 'Emprendedor';
+    const ROLE_INCUBADO     = 'Incubado';
+
+    // ── Helpers de rol ──────────────────────────────────────────────────
+    public function esAdmin(): bool        { return $this->rol?->nombre_rol === self::ROLE_ADMIN; }
+    public function esCoordinador(): bool  { return $this->rol?->nombre_rol === self::ROLE_COORDINADOR; }
+    public function esTecnico(): bool      { return $this->rol?->nombre_rol === self::ROLE_TECNICO; }
+    public function esEmprendedor(): bool  { return $this->rol?->nombre_rol === self::ROLE_EMPRENDEDOR; }
+    public function esIncubado(): bool     { return $this->rol?->nombre_rol === self::ROLE_INCUBADO; }
+
+    public function estaActivo(): bool
+    {
+        return $this->activo && !$this->trashed();
+    }
+
+    // ── Auth ────────────────────────────────────────────────────────────
     public function getAuthPassword()
     {
         return $this->contraseña;
     }
 
-    /**
-     * Get the column name for the "remember me" token
-     */
-    public function getRememberTokenName()
-    {
-        return null; // No usamos remember tokens
-    }
-
-    /**
-     * Obtiene el nombre completo del usuario
-     */
+    // ── Accessors ───────────────────────────────────────────────────────
     public function getNombreCompletoAttribute(): string
     {
         return trim("{$this->nombre} {$this->apellido}");
     }
 
-    /**
-     * Obtiene las iniciales para el avatar
-     */
     public function getInicialesAttribute(): string
     {
-        $inicial_nombre = substr($this->nombre, 0, 1);
-        $inicial_apellido = $this->apellido ? substr($this->apellido, 0, 1) : '';
-        return strtoupper($inicial_nombre . $inicial_apellido);
+        $n = substr($this->nombre ?? '', 0, 1);
+        $a = $this->apellido ? substr($this->apellido, 0, 1) : '';
+        return strtoupper($n . $a);
     }
 
-    /**
-     * Obtiene la URL de la foto o retorna null
-     */
     public function getFotoUrlAttribute(): ?string
     {
         if ($this->foto_perfil && file_exists(storage_path("app/public/{$this->foto_perfil}"))) {
@@ -77,35 +92,29 @@ class Usuario extends Authenticatable
         return null;
     }
 
-    /**
-     * Relación: Un usuario pertenece a un rol
-     */
+    // ── Relaciones ──────────────────────────────────────────────────────
     public function rol(): BelongsTo
     {
         return $this->belongsTo(Rol::class, 'rol_id', 'id_rol');
     }
 
-    /**
-     * Relación: Un usuario pertenece a una región
-     */
     public function region(): BelongsTo
     {
         return $this->belongsTo(Region::class, 'region_id', 'id_region');
     }
 
-    /**
-     * Relación: Un usuario pertenece a un municipio
-     */
     public function municipio(): BelongsTo
     {
         return $this->belongsTo(Municipio::class, 'municipio_id', 'id_municipio');
     }
 
-    /**
-     * Relación: Un usuario con rol Emprendedor está vinculado a un emprendedor
-     */
     public function emprendedor(): BelongsTo
     {
         return $this->belongsTo(Emprendedor::class, 'emprendedor_id', 'id_emprendedor');
+    }
+
+    public function emprendimientoIncubacion(): BelongsTo
+    {
+        return $this->belongsTo(Emprendimiento::class, 'emprendimiento_id', 'id_emprendimiento');
     }
 }

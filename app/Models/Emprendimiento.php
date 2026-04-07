@@ -5,11 +5,15 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Emprendimiento extends Model
 {
-    protected $table = 'emprendimientos';
+    use SoftDeletes;
+
+    protected $table      = 'emprendimientos';
     protected $primaryKey = 'id_emprendimiento';
+
     protected $fillable = [
         'nombre',
         'categoria_id',
@@ -17,8 +21,25 @@ class Emprendimiento extends Model
         'estado_proceso',
         'direccion',
         'sector_rubro',
+        'es_idea',
     ];
 
+    protected $casts = [
+        'es_idea' => 'boolean',
+    ];
+
+    // ── Scopes ──────────────────────────────────────────────────────────
+    public function scopeReal($query)
+    {
+        return $query->where('es_idea', false);
+    }
+
+    public function scopeIdea($query)
+    {
+        return $query->where('es_idea', true);
+    }
+
+    // ── Relaciones ──────────────────────────────────────────────────────
     public function categoria(): BelongsTo
     {
         return $this->belongsTo(CategoriaEmprendimiento::class, 'categoria_id', 'id_categoria');
@@ -29,9 +50,6 @@ class Emprendimiento extends Model
         return $this->belongsTo(Municipio::class, 'municipio_id', 'id_municipio');
     }
 
-    /**
-     * Relación: Un emprendimiento tiene muchos emprendedores (1:N)
-     */
     public function emprendedores(): HasMany
     {
         return $this->hasMany(Emprendedor::class, 'id_emprendimiento', 'id_emprendimiento');

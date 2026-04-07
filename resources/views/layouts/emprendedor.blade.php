@@ -12,6 +12,7 @@
 <body class="hold-transition sidebar-mini layout-fixed">
 <div class="wrapper">
 
+    @php $authUser = auth()->user(); @endphp
     {{-- Navbar --}}
     <nav class="main-header navbar navbar-expand navbar-white navbar-light">
         <ul class="navbar-nav">
@@ -21,11 +22,11 @@
                 </a>
             </li>
             <li class="nav-item d-none d-sm-inline-block">
-                <a href="/mi-perfil" class="nav-link font-weight-bold">SSISTEMALED — Emprendedores</a>
+                @php $homeUrl = $authUser?->rol?->nombre_rol === 'Incubado' ? '/mi-incubacion' : '/mi-perfil'; @endphp
+                <a href="{{ $homeUrl }}" class="nav-link font-weight-bold">SSISTEMALED — Emprendedores</a>
             </li>
         </ul>
-        @php $authUser = auth()->user(); @endphp
-    <ul class="navbar-nav ml-auto">
+        <ul class="navbar-nav ml-auto">
             <li class="nav-item">
                 <a class="nav-link" href="#">
                     @if($authUser && $authUser->foto_url)
@@ -49,7 +50,7 @@
 
     {{-- Sidebar simplificado --}}
     <aside class="main-sidebar sidebar-dark-primary elevation-4">
-        <a href="/mi-perfil" class="brand-link text-center">
+        <a href="{{ $authUser?->rol?->nombre_rol === 'Incubado' ? '/mi-incubacion' : '/mi-perfil' }}" class="brand-link text-center">
             <span class="brand-text font-weight-bold">
                 <i class="fas fa-rocket text-warning mr-1"></i> EMP
             </span>
@@ -72,26 +73,37 @@
             <nav class="mt-2">
                 <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu">
 
-                    <li class="nav-item">
-                        <a href="/mi-perfil" class="nav-link {{ request()->is('mi-perfil') ? 'active' : '' }}">
-                            <i class="nav-icon fas fa-id-card"></i>
-                            <p>Mi Perfil</p>
-                        </a>
-                    </li>
+                    @if($authUser && $authUser->rol?->nombre_rol === 'Incubado')
+                        {{-- Incubado: solo su perfil de incubación --}}
+                        <li class="nav-item">
+                            <a href="/mi-incubacion" class="nav-link {{ request()->is('mi-incubacion') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-user-graduate"></i>
+                                <p>Mi Incubación</p>
+                            </a>
+                        </li>
+                    @else
+                        {{-- Emprendedor --}}
+                        <li class="nav-item">
+                            <a href="/mi-perfil" class="nav-link {{ request()->is('mi-perfil') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-id-card"></i>
+                                <p>Mi Perfil</p>
+                            </a>
+                        </li>
 
-                    <li class="nav-item">
-                        <a href="/mi-perfil/editar" class="nav-link {{ request()->is('mi-perfil/editar') ? 'active' : '' }}">
-                            <i class="nav-icon fas fa-edit"></i>
-                            <p>Editar Datos</p>
-                        </a>
-                    </li>
+                        <li class="nav-item">
+                            <a href="/mi-perfil/editar" class="nav-link {{ request()->is('mi-perfil/editar') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-edit"></i>
+                                <p>Editar Datos</p>
+                            </a>
+                        </li>
 
-                    <li class="nav-item">
-                        <a href="/asesorias/formulario" class="nav-link {{ request()->is('asesorias/formulario') ? 'active' : '' }}">
-                            <i class="nav-icon fas fa-file-alt"></i>
-                            <p>Registrar Asesoría</p>
-                        </a>
-                    </li>
+                        <li class="nav-item">
+                            <a href="/asesorias/formulario" class="nav-link {{ request()->is('asesorias/formulario') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-file-alt"></i>
+                                <p>Registrar Asesoría</p>
+                            </a>
+                        </li>
+                    @endif
 
                     <li class="nav-item">
                         <a href="/cambiar-contrasena" class="nav-link {{ request()->is('cambiar-contrasena') ? 'active' : '' }}">
@@ -115,7 +127,7 @@
                     </div>
                     <div class="col-sm-6">
                         <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="/mi-perfil">Inicio</a></li>
+                            <li class="breadcrumb-item"><a href="{{ $authUser?->rol?->nombre_rol === 'Incubado' ? '/mi-incubacion' : '/mi-perfil' }}">Inicio</a></li>
                             @yield('breadcrumb')
                         </ol>
                     </div>

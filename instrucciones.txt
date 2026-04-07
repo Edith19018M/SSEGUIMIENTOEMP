@@ -1,0 +1,65 @@
+Ejecuta este plan en orden. Por cada fase: muestra diff → espera confirmación → aplica.
+NO uses migrate:refresh en ningún momento.
+
+FASE 1 — BD
+- Migración: añadir activo(boolean,default true) y deleted_at a usuarios
+- Verificar/corregir cascade en emprendimientos→emprendedores: cambiar onDelete('cascade') por onDelete('restrict')
+- Añadir SoftDeletes a Emprendimiento si no existe
+- Verificar que es_ficticio y estado existan en emprendimientos, crearlos si faltan
+- NO hardcodear IDs de roles: siempre buscar por nombre_rol
+
+FASE 2 — Modelos
+- Usuario.php:
+  · use SoftDeletes
+  · Constantes: const ROLE_ADMIN='Administrador', ROLE_COORDINADOR='Coordinador', ROLE_TECNICO='Técnico', ROLE_EMPRENDEDOR='Emprendedor', ROLE_INCUBADO='Incubado'
+  · Métodos: esAdmin(), esCoordinador(), esTecnico(), esEmprendedor(), esIncubado() usando las constantes
+  · estaActivo(): return $this->activo && !$this->trashed()
+  · Corregir: separar nombre completo en nombre+apellido donde esté guardado junto
+  · Eliminar getRememberTokenName()->null
+- Emprendimiento.php:
+  · use SoftDeletes
+  · scopeReal(): where('es_ficticio', false)
+  · scopeFicticio(): where('es_ficticio', true)
+- Extraer generarCodigo() a app/Services/CodigoService.php y reemplazar todas las duplicaciones
+
+FASE 3 — Middleware
+- Crear RoleMiddleware.php: acepta ...$roles, compara contra auth()->user()->rol->nombre_rol
+- Crear CheckUserStatus.php: verifica estaActivo(), si falla → auth()->logout() + redirect('/login')->withErrors(['cuenta' => 'Cuenta desactivada'])
+- Refactorizar WebAuthMiddleware: solo verifica auth(), elimina lógica de roles y sesiones manuales
+- Eliminar AdminMiddleware, CoordinadorMiddleware, EmprendedorMiddleware (reemplazados por RoleMiddleware)
+- Registrar en bootstrap/app.php: 'role' => RoleMiddleware::class, 'check.status' => CheckUserStatus::class
+
+FASE 4 — Auth (crítico: consolidar sesiones)
+- AuthWebController@login:
+  · Eliminar toda sesión manual: session(['usuario_id'=>...]), session(['usuario_rol'=>...]), etc.
+  · Usar auth()->login($usuario)
+  · Después de auth: verificar estaActivo(), si falla → auth()->logout() + error
+  · Redirección post-login basada en auth()->user()->rol->nombre_rol
+- Reemplazar en TODOS los controladores y vistas:
+  · session('usuario_id') → auth()->id()
+  · session('usuario_rol') → auth()->user()->rol->nombre_rol
+  · session('emprendedor_id') → auth()->user()->emprendedor->id_emprendedor
+
+FASE 5 — Controladores
+- UserController@toggleStatus: solo Administrador puede desactivar Administradores; Coordinador solo gestiona Técnico/Emprendedor/Incubado
+- IncubadoWebController@promover: envolver en DB::transaction() todo el flujo:
+  1. $emprendimiento->update(['es_ficticio'=>false, 'estado'=>'activo']) + llenar campos faltantes
+  2. Crear registro en emprendedores
+  3. $usuario->update(['rol_id'=> Rol donde nombre_rol=Emprendedor, 'emprendedor_id'=>$emp->id])
+  · Si cualquier paso falla: rollback completo
+- PreinscripcionController: añadir unique correo contra tabla usuarios antes de convertir
+
+FASE 6 — Rutas
+- Reemplazar todos los middlewares viejos por: middleware(['auth.web', 'check.status', 'role:Administrador'])
+- Añadir throttle:5,1 a login web y api
+- Verificar que rutas estáticas estén antes de wildcards {param}
+
+FASE 7 — Vistas
+- layouts/app.blade.php: menú con @if(auth()->user()->esAdmin()) etc. usando métodos del modelo
+- Dashboard: cargar componente según rol (admin, coordinador, tecnico, emprendedor, incubado)
+- Login: mostrar $errors->first('cuenta') para cuenta desactivada
+
+VALIDACIÓN (ejecutar al final de cada fase):
+php artisan migrate:status
+php artisan route:list 2>&1 | grep -E "error|Error"
+php artisan tinker --execute="App\Models\Usuario::with('rol')->first()"

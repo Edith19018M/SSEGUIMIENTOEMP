@@ -100,9 +100,11 @@
             <div class="card-header">
                 <h3 class="card-title"><i class="fas fa-rocket mr-1"></i> Últimos Emprendimientos</h3>
                 <div class="card-tools">
+                    @if(auth()->user()->esAdmin() || auth()->user()->esCoordinador())
                     <a href="/emprendimientos/create" class="btn btn-sm btn-info">
                         <i class="fas fa-plus"></i> Nuevo
                     </a>
+                    @endif
                 </div>
             </div>
             <div class="card-body p-0">
