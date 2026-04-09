@@ -5,9 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Asesoria extends Model
 {
+    use SoftDeletes;
     protected $table = 'asesorias';
     protected $primaryKey = 'id_asesoria';
     protected $fillable = [
@@ -21,9 +23,9 @@ class Asesoria extends Model
         'observaciones'
     ];
     protected $casts = [
-        'fecha' => 'datetime',
-        'hora_inicio' => 'datetime:H:i',
-        'hora_fin' => 'datetime:H:i'
+        'fecha'      => 'datetime',
+        'hora_inicio' => 'string',
+        'hora_fin'    => 'string',
     ];
 
     /**

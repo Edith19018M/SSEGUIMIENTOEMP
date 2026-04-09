@@ -14,6 +14,7 @@ use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\IncubadoWebController;
 use App\Http\Controllers\Web\PerfilEmprendedorController;
 use App\Http\Controllers\Web\ProyectoController;
+use App\Http\Controllers\Web\RegionWebController;
 use App\Http\Controllers\Web\SeguimientoEmpWebController;
 use App\Http\Controllers\Web\TerritorialWebController;
 use App\Http\Controllers\Web\UsuarioWebController;
@@ -100,16 +101,20 @@ Route::middleware(['web.auth', 'check.status'])->group(function () use ($ADMIN, 
         Route::get('/mi-incubacion', [IncubadoWebController::class, 'perfil'])->name('incubado.perfil');
     });
 
-    // ── Promover Incubado → Emprendedor (Coordinador o Admin) ────────────
-    Route::post('/incubados/{id}/promover', [IncubadoWebController::class, 'promoverAEmprendedor'])
+    // ── Promover Incubamiento → Emprendimiento colectivo (Coordinador o Admin) ──
+    Route::get('/incubados/{id}/promover',  [IncubadoWebController::class, 'showPromoverColectivo'])
+        ->name('incubado.promover.form')
+        ->middleware($COORD_UP);
+    Route::post('/incubados/{id}/promover', [IncubadoWebController::class, 'promoverColectivo'])
         ->name('incubado.promover')
         ->middleware($COORD_UP);
 
     // ── Emprendimientos (bloqueado para Incubado) ─────────────────────────
-    Route::middleware('no.incubado')->group(function () use ($ADMIN) {
+    Route::middleware('no.incubado')->group(function () use ($ADMIN, $TECNICO_UP) {
         // Rutas estáticas ANTES de wildcards
-        Route::get('/emprendimientos/create', [EmprendimientoWebController::class, 'create'])->middleware($ADMIN);
-        Route::post('/emprendimientos',       [EmprendimientoWebController::class, 'store'])->middleware($ADMIN);
+        // Técnico+ puede crear emprendimientos y sus usuarios asociados
+        Route::get('/emprendimientos/create', [EmprendimientoWebController::class, 'create'])->middleware($TECNICO_UP);
+        Route::post('/emprendimientos',       [EmprendimientoWebController::class, 'store'])->middleware($TECNICO_UP);
         Route::get('/emprendimientos',        [EmprendimientoWebController::class, 'index']);
         // Wildcards después
         Route::get('/emprendimientos/{id}/edit', [EmprendimientoWebController::class, 'edit'])->middleware($ADMIN);
@@ -125,22 +130,27 @@ Route::middleware(['web.auth', 'check.status'])->group(function () use ($ADMIN, 
     Route::post('/emprendedores/{id}/estado',  [EmprendedorWebController::class, 'cambiarEstado'])
         ->name('emprendedores.estado')->middleware($COORD_UP);
 
-    // ── Seguimientos (Técnico, Coordinador, Admin; Emprendedor/Incubado el propio) ──
-    Route::get('/seguimientos-emprendimiento/create', [SeguimientoEmpWebController::class, 'create']);
-    Route::post('/seguimientos-emprendimiento',       [SeguimientoEmpWebController::class, 'store']);
+    // ── Seguimientos ─────────────────────────────────────────────────────
+    // Lectura: cualquier rol autenticado puede consultar seguimientos.
     Route::get('/seguimientos-emprendimiento',        [SeguimientoEmpWebController::class, 'index']);
     Route::get('/seguimientos-emprendimiento/{id}',   [SeguimientoEmpWebController::class, 'show']);
-    Route::delete('/seguimientos-emprendimiento/{id}',[SeguimientoEmpWebController::class, 'destroy']);
-    Route::post('/seguimientos-emprendimiento/{id}/compromisos',  [SeguimientoEmpWebController::class, 'storeCompromiso']);
-    Route::delete('/compromisos-emprendimiento/{id}',             [SeguimientoEmpWebController::class, 'destroyCompromiso']);
-    Route::post('/seguimientos-emprendimiento/{id}/actividades',  [SeguimientoEmpWebController::class, 'storeActividad']);
-    Route::delete('/actividades-emprendimiento/{id}',             [SeguimientoEmpWebController::class, 'destroyActividad']);
+    // Escritura/eliminación: solo Técnico, Coordinador y Admin.
+    Route::middleware($TECNICO_UP)->group(function () {
+        Route::get('/seguimientos-emprendimiento/create',                [SeguimientoEmpWebController::class, 'create']);
+        Route::post('/seguimientos-emprendimiento',                      [SeguimientoEmpWebController::class, 'store']);
+        Route::delete('/seguimientos-emprendimiento/{id}',               [SeguimientoEmpWebController::class, 'destroy']);
+        Route::post('/seguimientos-emprendimiento/{id}/compromisos',     [SeguimientoEmpWebController::class, 'storeCompromiso']);
+        Route::delete('/compromisos-emprendimiento/{id}',                [SeguimientoEmpWebController::class, 'destroyCompromiso']);
+        Route::post('/seguimientos-emprendimiento/{id}/actividades',     [SeguimientoEmpWebController::class, 'storeActividad']);
+        Route::delete('/actividades-emprendimiento/{id}',                [SeguimientoEmpWebController::class, 'destroyActividad']);
+    });
 
     // ── Asesorías ─────────────────────────────────────────────────────────
-    // Estáticas antes de wildcards
-    Route::get('/asesorias/create', [AsesoriaWebController::class, 'create'])->middleware($COORD_UP);
-    Route::get('/asesorias',        [AsesoriaWebController::class, 'index']);
-    Route::middleware($COORD_UP)->group(function () {
+    // Técnico+ puede crear y gestionar asesorías; la restricción por región se
+    // aplica dentro de AsesoriaWebController::verificarAccesoTecnico().
+    Route::get('/asesorias/create', [AsesoriaWebController::class, 'create'])->middleware($TECNICO_UP);
+    Route::get('/asesorias',        [AsesoriaWebController::class, 'index'])->middleware($TECNICO_UP);
+    Route::middleware($TECNICO_UP)->group(function () {
         Route::post('/asesorias',                          [AsesoriaWebController::class, 'store']);
         Route::get('/asesorias/{id}/edit',                 [AsesoriaWebController::class, 'edit']);
         Route::put('/asesorias/{id}',                      [AsesoriaWebController::class, 'update']);
@@ -148,7 +158,7 @@ Route::middleware(['web.auth', 'check.status'])->group(function () use ($ADMIN, 
         Route::post('/asesorias/{id}/compromisos',         [AsesoriaWebController::class, 'storeCompromiso']);
         Route::delete('/compromisos-asesoria/{id}',        [AsesoriaWebController::class, 'destroyCompromiso']);
     });
-    Route::get('/asesorias/{id}', [AsesoriaWebController::class, 'show']);
+    Route::get('/asesorias/{id}', [AsesoriaWebController::class, 'show'])->middleware($TECNICO_UP);
 
     // ── Preinscripciones ──────────────────────────────────────────────────
     // Estáticas antes de wildcards
@@ -157,16 +167,24 @@ Route::middleware(['web.auth', 'check.status'])->group(function () use ($ADMIN, 
     Route::post('/preinscripciones/limpiar', [PreinscripcionController::class, 'limpiar'])
         ->middleware($ADMIN)->name('preinscripcion.limpiar');
 
-    Route::middleware($COORD_UP)->group(function () {
+    // Técnico+ puede ver y validar/rechazar preinscripciones
+    Route::middleware($TECNICO_UP)->group(function () {
         Route::get('/preinscripciones', [PreinscripcionController::class, 'index'])->name('preinscripcion.index');
         Route::post('/preinscripciones/{preinscripcion}/validar',  [PreinscripcionController::class, 'validar'])->name('preinscripcion.validar');
         Route::post('/preinscripciones/{preinscripcion}/rechazar', [PreinscripcionController::class, 'rechazar'])->name('preinscripcion.rechazar');
         Route::get('/preinscripciones/{preinscripcion}',           [PreinscripcionController::class, 'show'])->name('preinscripcion.show');
     });
 
-    Route::middleware($ADMIN)->group(function () {
+    // Convertir y eliminar: solo Coordinador+
+    Route::middleware($COORD_UP)->group(function () {
         Route::post('/preinscripciones/{preinscripcion}/convertir', [PreinscripcionController::class, 'convertir'])->name('preinscripcion.convertir');
         Route::delete('/preinscripciones/{preinscripcion}',         [PreinscripcionController::class, 'destroy'])->name('preinscripcion.destroy');
+    });
+
+    // ── Gestión de contraseñas por Técnico (Emprendedor/Incubado de su región) ──
+    Route::middleware($TECNICO_UP)->group(function () {
+        Route::get('/usuarios/{usuario}/reset-password',  [UserController::class, 'showResetForTecnico'])->name('users.reset-password.form');
+        Route::post('/usuarios/{usuario}/reset-password', [UserController::class, 'resetForTecnico'])->name('users.reset-password');
     });
 
     // ── Gestión de usuarios: rutas estáticas ANTES del wildcard ─────────────
@@ -200,10 +218,6 @@ Route::middleware(['web.auth', 'check.status'])->group(function () use ($ADMIN, 
         Route::post('/roles',        [TerritorialWebController::class, 'storeRol']);
         Route::delete('/roles/{id}', [TerritorialWebController::class, 'destroyRol']);
 
-        Route::get('/regiones',         [TerritorialWebController::class, 'indexRegiones']);
-        Route::post('/regiones',        [TerritorialWebController::class, 'storeRegion']);
-        Route::delete('/regiones/{id}', [TerritorialWebController::class, 'destroyRegion']);
-
         Route::get('/municipios',         [TerritorialWebController::class, 'indexMunicipios']);
         Route::post('/municipios',        [TerritorialWebController::class, 'storeMunicipio']);
         Route::delete('/municipios/{id}', [TerritorialWebController::class, 'destroyMunicipio']);
@@ -215,5 +229,19 @@ Route::middleware(['web.auth', 'check.status'])->group(function () use ($ADMIN, 
 
         // ── Proyectos (solo Admin) ──────────────────────────────────────────
         Route::resource('proyectos', ProyectoController::class)->middleware('role:Administrador');
+    });
+
+    // ── Regiones (Coordinador+) ───────────────────────────────────────────
+    Route::middleware($COORD_UP)->group(function () {
+        Route::get('/regiones',              [RegionWebController::class, 'index'])->name('regiones.index');
+        Route::get('/regiones/create',       [RegionWebController::class, 'create'])->name('regiones.create');
+        Route::post('/regiones',             [RegionWebController::class, 'store'])->name('regiones.store');
+        Route::get('/regiones/{id}/edit',    [RegionWebController::class, 'edit'])->name('regiones.edit');
+        Route::put('/regiones/{id}',         [RegionWebController::class, 'update'])->name('regiones.update');
+        Route::delete('/regiones/{id}',      [RegionWebController::class, 'destroy'])->name('regiones.destroy');
+        Route::get('/regiones/{id}',         [RegionWebController::class, 'show'])->name('regiones.show');
+        // Asignación de técnicos a región
+        Route::post('/regiones/{id}/tecnicos',         [RegionWebController::class, 'asignarTecnico'])->name('regiones.tecnicos.asignar');
+        Route::delete('/regiones/{id}/tecnicos/{uid}', [RegionWebController::class, 'quitarTecnico'])->name('regiones.tecnicos.quitar');
     });
 });

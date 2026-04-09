@@ -33,7 +33,7 @@ class Usuario extends Authenticatable
         'instituto',
         'ultimo_login',
         'token_recuperacion',
-        'fecha_expiration_token',
+        'token_expires_at',
         'debe_cambiar_contrasena',
     ];
 
@@ -43,7 +43,7 @@ class Usuario extends Authenticatable
         'activo'                   => 'boolean',
         'debe_cambiar_contrasena'  => 'boolean',
         'ultimo_login'             => 'datetime',
-        'fecha_expiration_token'   => 'datetime',
+        'token_expires_at'   => 'datetime',
     ];
 
     // ── Constantes de rol ────────────────────────────────────────────────
@@ -121,5 +121,29 @@ class Usuario extends Authenticatable
     public function regiones()
     {
         return $this->belongsToMany(Region::class, 'usuario_region', 'id_usuario', 'id_region');
+    }
+
+    /**
+     * Devuelve el id_proyecto "madre" del usuario según su rol:
+     * - Técnico:      primer proyecto de sus regiones asignadas
+     * - Emprendedor:  proyecto de la región del emprendimiento al que pertenece
+     * - Incubado:     proyecto de la región del incubamiento al que pertenece
+     * - Admin/Coord:  null (ven todo)
+     */
+    public function proyectoMadreId(): ?int
+    {
+        if ($this->esTecnico()) {
+            return $this->regiones()->with('proyecto')->first()?->id_proyecto;
+        }
+
+        if ($this->esEmprendedor()) {
+            return $this->emprendedor?->emprendimiento?->region?->id_proyecto;
+        }
+
+        if ($this->esIncubado()) {
+            return $this->emprendimientoIncubacion?->region?->id_proyecto;
+        }
+
+        return null;
     }
 }

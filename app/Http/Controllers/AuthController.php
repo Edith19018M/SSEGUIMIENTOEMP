@@ -80,6 +80,13 @@ class AuthController extends Controller
                 ], 401);
             }
 
+            if (!$usuario->estaActivo()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Cuenta desactivada. Contacta al administrador.'
+                ], 403);
+            }
+
             // Revocar tokens anteriores
             $usuario->tokens()->delete();
 

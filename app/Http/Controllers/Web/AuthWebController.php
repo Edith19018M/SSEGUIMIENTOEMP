@@ -45,6 +45,7 @@ class AuthWebController extends Controller
         }
 
         auth()->login($usuario, $request->boolean('remember'));
+        $usuario->update(['ultimo_login' => now()]);
 
         if ($usuario->debe_cambiar_contrasena) {
             return redirect('/cambiar-contrasena')

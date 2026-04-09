@@ -12,8 +12,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Asignar el proyecto por defecto (ID 1) a todas las regiones existentes
-        DB::table('regiones')->update(['id_proyecto' => 1]);
+        // Solo asignar si existe al menos un proyecto; evita violar FK en instalaciones vacías.
+        $proyecto = DB::table('proyectos')->first();
+        if ($proyecto) {
+            DB::table('regiones')->update(['id_proyecto' => $proyecto->id_proyecto]);
+        }
     }
 
     /**

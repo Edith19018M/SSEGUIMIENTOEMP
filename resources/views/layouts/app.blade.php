@@ -668,6 +668,27 @@
                             <p>Dashboard</p>
                         </a>
                     </li>
+
+                    {{-- Proyectos (solo Admin) --}}
+                    @if($authUser->esAdmin())
+                    <li class="nav-item">
+                        <a href="/proyectos" class="nav-link {{ request()->is('proyectos*') ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-project-diagram"></i>
+                            <p>Proyectos</p>
+                        </a>
+                    </li>
+                    @endif
+
+                    {{-- Regiones (Coordinador+) --}}
+                    @if($authUser->esAdmin() || $authUser->esCoordinador())
+                    <li class="nav-item">
+                        <a href="/regiones" class="nav-link {{ request()->is('regiones*') ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-map-marked-alt"></i>
+                            <p>Regiones</p>
+                        </a>
+                    </li>
+                    @endif
+
                     <li class="nav-item has-treeview {{ request()->is('emprendimientos*') || request()->is('emprendedores*') || request()->is('seguimientos-emprendimiento*') || request()->is('asesorias*') || request()->is('preinscripciones*') ? 'menu-open' : '' }}">
                         <a href="#" class="nav-link {{ request()->is('emprendimientos*') || request()->is('emprendedores*') || request()->is('seguimientos-emprendimiento*') || request()->is('asesorias*') || request()->is('preinscripciones*') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-rocket"></i>
@@ -680,7 +701,7 @@
                                     <p>Listar</p>
                                 </a>
                             </li>
-                            @if($authUser->esAdmin())
+                            @if($authUser->esAdmin() || $authUser->esCoordinador() || $authUser->esTecnico())
                             <li class="nav-item">
                                 <a href="/emprendimientos/create" class="nav-link {{ request()->is('emprendimientos/create') ? 'active' : '' }}">
                                     <i class="far fa-plus-square nav-icon"></i>
@@ -708,11 +729,14 @@
                             </li>
                             @if($authUser->esAdmin() || $authUser->esCoordinador())
                             <li class="nav-item">
-                                <a href="/asesorias" class="nav-link {{ request()->is('asesorias') ? 'active' : '' }}">
+                                <a href="/asesorias" class="nav-link {{ request()->is('asesorias') && !request()->is('asesorias/formulario') ? 'active' : '' }}">
                                     <i class="far fa-circle nav-icon"></i>
                                     <p>Ver Asesorías</p>
                                 </a>
                             </li>
+                            @endif
+                            {{-- Preinscripciones: Técnico+ --}}
+                            @if($authUser->esAdmin() || $authUser->esCoordinador() || $authUser->esTecnico())
                             <li class="nav-item">
                                 <a href="/preinscripciones" class="nav-link {{ request()->is('preinscripciones*') ? 'active' : '' }}">
                                     <i class="far fa-clipboard nav-icon"></i>
@@ -725,8 +749,8 @@
                     @endif {{-- fin @else (no incubado) --}}
 
                     @if($authUser->esAdmin())
-                    <li class="nav-item has-treeview {{ request()->is('usuarios*') || request()->is('roles*') || request()->is('regiones*') || request()->is('municipios*') || request()->is('categorias*') ? 'menu-open' : '' }}">
-                        <a href="#" class="nav-link {{ request()->is('usuarios*') || request()->is('roles*') || request()->is('regiones*') || request()->is('municipios*') || request()->is('categorias*') ? 'active' : '' }}">
+                    <li class="nav-item has-treeview {{ request()->is('usuarios*') || request()->is('roles*') || request()->is('municipios*') || request()->is('categorias*') ? 'menu-open' : '' }}">
+                        <a href="#" class="nav-link {{ request()->is('usuarios*') || request()->is('roles*') || request()->is('municipios*') || request()->is('categorias*') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-cog"></i>
                             <p>Administración <i class="right fas fa-angle-left"></i></p>
                         </a>
@@ -744,12 +768,6 @@
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a href="/regiones" class="nav-link {{ request()->is('regiones*') ? 'active' : '' }}">
-                                    <i class="far fa-circle nav-icon"></i>
-                                    <p>Regiones</p>
-                                </a>
-                            </li>
-                            <li class="nav-item">
                                 <a href="/municipios" class="nav-link {{ request()->is('municipios*') ? 'active' : '' }}">
                                     <i class="far fa-circle nav-icon"></i>
                                     <p>Municipios</p>
@@ -759,6 +777,21 @@
                                 <a href="/categorias/emprendimiento" class="nav-link {{ request()->is('categorias*') ? 'active' : '' }}">
                                     <i class="far fa-circle nav-icon"></i>
                                     <p>Categorías</p>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    @elseif($authUser->esCoordinador())
+                    <li class="nav-item has-treeview {{ request()->is('usuarios*') ? 'menu-open' : '' }}">
+                        <a href="#" class="nav-link {{ request()->is('usuarios*') ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-users-cog"></i>
+                            <p>Gestión <i class="right fas fa-angle-left"></i></p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a href="/usuarios" class="nav-link {{ request()->is('usuarios*') ? 'active' : '' }}">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>Usuarios</p>
                                 </a>
                             </li>
                         </ul>

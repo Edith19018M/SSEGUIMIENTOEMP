@@ -7,7 +7,10 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Scaffolding de Laravel — tablas 'users' y 'password_reset_tokens' NO usadas.
+     * Este proyecto usa App\Models\Usuario con tabla 'usuarios' y reset propio.
+     * Se conservan porque Laravel/Sanctum/Queue pueden requerir 'sessions'.
+     * No eliminar sin revisar dependencias de paquetes.
      */
     public function up(): void
     {

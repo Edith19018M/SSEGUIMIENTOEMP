@@ -15,7 +15,14 @@
       "Bash(do echo:*)",
       "Bash(grep -r preinscripcion.create C:UsersHPDownloadssseguimiento_v2SSEGUIMIENTOEMP --include=*.php --include=*.blade.php)",
       "Bash(php -r \"require ''vendor/autoload.php''; echo ''Autoload OK'';\")",
-      "Bash(1:*)"
+      "Bash(1:*)",
+      "Bash(for f:*)",
+      "Read(//c/Users/HP/Downloads/semi saas seguimiento/SSEGUIMIENTOEMP/**)",
+      "Bash(done)",
+      "Bash(netstat -ano)",
+      "Bash(findstr \":3306\")",
+      "Bash(sc query:*)",
+      "Bash(tasklist /FI \"IMAGENAME eq mysqld.exe\")"
     ]
   }
 }

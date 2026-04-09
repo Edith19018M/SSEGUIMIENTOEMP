@@ -9,8 +9,180 @@
 @section('content')
 @php $dashboardUsuario = $usuario ?? auth()->user(); @endphp
 
+{{-- ═══════════════════════════════════════════════════════════
+     DASHBOARD TÉCNICO: regiones asignadas + estadísticas propias
+     ══════════════════════════════════════════════════════════ --}}
+@if($dashboardUsuario->esTecnico())
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card card-outline card-primary">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-user-tie mr-1"></i> Mi Panel — Técnico</h3>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    @if($dashboardUsuario->foto_url)
+                        <img src="{{ $dashboardUsuario->foto_url }}" class="img-circle mr-3" width="60" height="60" style="object-fit:cover;">
+                    @else
+                        <div class="img-circle bg-primary d-flex align-items-center justify-content-center mr-3" style="width:60px;height:60px;color:white;font-weight:bold;font-size:22px;">
+                            {{ $dashboardUsuario->iniciales }}
+                        </div>
+                    @endif
+                    <div>
+                        <h4 class="mb-0">¡Bienvenido, {{ $dashboardUsuario->nombre }}!</h4>
+                        <small class="text-muted">Técnico · {{ now()->format('d/m/Y') }}</small>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="info-box bg-info">
+                            <span class="info-box-icon"><i class="fas fa-rocket"></i></span>
+                            <div class="info-box-content">
+                                <span class="info-box-text text-white">Emprendimientos</span>
+                                <span class="info-box-number text-white">{{ $stats['emprendimientos'] ?? 0 }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="info-box bg-success">
+                            <span class="info-box-icon"><i class="fas fa-clipboard-check"></i></span>
+                            <div class="info-box-content">
+                                <span class="info-box-text text-white">Seguimientos</span>
+                                <span class="info-box-number text-white">{{ $stats['seguimientos_emp'] ?? 0 }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="info-box bg-warning">
+                            <span class="info-box-icon"><i class="fas fa-comments"></i></span>
+                            <div class="info-box-content">
+                                <span class="info-box-text">Asesorías</span>
+                                <span class="info-box-number">{{ $stats['asesorias'] ?? 0 }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- Regiones asignadas --}}
+@if(isset($regiones) && $regiones->count() > 0)
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card card-outline card-success">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-map-marked-alt mr-1"></i> Mis Regiones Asignadas</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    @foreach($regiones as $region)
+                    <div class="col-md-4 mb-3">
+                        <div class="card border-success h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <i class="fas fa-map-marker-alt text-success mr-1"></i>
+                                    {{ $region->nombre_region }}
+                                </h5>
+                                @if($region->proyecto)
+                                    <p class="card-text text-muted small mb-2">
+                                        Proyecto: {{ $region->proyecto->nombre_proyecto }}
+                                    </p>
+                                @endif
+                                <div class="d-flex justify-content-between">
+                                    <span class="badge badge-info">{{ $region->emprendimientos_reales }} emprendimientos</span>
+                                    <span class="badge badge-warning">{{ $region->incubamientos }} incubamientos</span>
+                                </div>
+                            </div>
+                            <div class="card-footer text-right p-2">
+                                <a href="/emprendimientos?region={{ $region->id_region }}" class="btn btn-sm btn-outline-success">Ver emprendimientos</a>
+                            </div>
+                        </div>
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@else
+<div class="alert alert-warning">
+    <i class="fas fa-exclamation-triangle mr-1"></i>
+    No tienes regiones asignadas. Contacta a tu Coordinador para que te asigne una región.
+</div>
+@endif
+
+{{-- Acceso rápido Técnico --}}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card card-outline card-secondary">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-link mr-1"></i> Acceso rápido</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <a href="/emprendimientos" class="btn btn-block btn-primary">Emprendimientos</a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="/seguimientos-emprendimiento" class="btn btn-block btn-success">Seguimientos</a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="/preinscripciones" class="btn btn-block btn-info">Preinscripciones</a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="/emprendimientos/create" class="btn btn-block btn-warning">Nuevo Emprendimiento</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- Últimos emprendimientos (Técnico) --}}
+@if(isset($emprendimientos) && $emprendimientos->count() > 0)
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-outline card-info">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-rocket mr-1"></i> Últimos Emprendimientos de mis Regiones</h3>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="thead-light">
+                            <tr><th>Nombre</th><th>Municipio</th><th>Estado</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach($emprendimientos as $e)
+                            <tr>
+                                <td><a href="/emprendimientos/{{ $e->id_emprendimiento }}">{{ $e->nombre }}</a></td>
+                                <td>{{ $e->municipio->nombre_municipio ?? '—' }}</td>
+                                <td>
+                                    <span class="badge badge-{{ $e->estado_proceso === 'activo' ? 'success' : 'warning' }}">
+                                        {{ ucfirst($e->estado_proceso) }}
+                                    </span>
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endif
+
+@else
+{{-- ═══════════════════════════════════════════════════════════
+     DASHBOARD GENERAL: Admin / Coordinador / Emprendedor
+     ══════════════════════════════════════════════════════════ --}}
+
 <!-- Sección de Proyectos Activos -->
-@if($proyectos->count() > 0)
+@if(isset($proyectos) && $proyectos->count() > 0)
 <div class="row mb-4">
     <div class="col-md-12">
         <div class="card card-outline card-success">
@@ -269,6 +441,8 @@
         </div>
     </div>
 </div>
+
+@endif {{-- fin @else (no Técnico) --}}
 
 @endsection
 

@@ -59,7 +59,7 @@
                             </td>
                             <td>
                                 <strong>{{ $u->nombre_completo }}</strong>
-                                @if($u->id_usuario == session('usuario_id'))
+                                @if($u->id_usuario === auth()->id())
                                     <span class="badge badge-info ml-1">Tú</span>
                                 @endif
                             </td>
@@ -72,7 +72,7 @@
                             <td class="text-right">
                                 <a href="/usuarios/{{ $u->id_usuario }}" class="btn btn-sm btn-outline-info" title="Ver"><i class="fas fa-eye"></i></a>
                                 <a href="/usuarios/{{ $u->id_usuario }}/edit" class="btn btn-sm btn-outline-warning" title="Editar"><i class="fas fa-edit"></i></a>
-                                @if($u->id_usuario != session('usuario_id') && auth()->user()->rol->nombre_rol === 'Super Admin')
+                                @if($u->id_usuario !== auth()->id() && auth()->user()->esAdmin())
                                     <form action="/usuarios/{{ $u->id_usuario }}" method="POST" class="d-inline"
                                           onsubmit="return confirm('¿Eliminar este usuario?')">
                                         @csrf @method('DELETE')

@@ -33,19 +33,28 @@ use App\Http\Controllers\CompromisoAsesoriaController;
 Route::post('auth/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
 Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 
+use App\Models\Usuario;
+
 // === AUTENTICACIÓN (Con protección) ===
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('auth/me', [AuthController::class, 'me']);
     Route::post('auth/logout', [AuthController::class, 'logout']);
     Route::post('auth/change-password', [AuthController::class, 'changePassword']);
 
-        // === GESTIÓN TERRITORIAL ===
+    // === GESTIÓN TERRITORIAL (solo Admin) ===
+    Route::middleware('role:' . Usuario::ROLE_ADMIN)->group(function () {
         Route::apiResource('roles', RolController::class);
+        Route::apiResource('usuarios', UsuarioController::class);
+    });
+
+    // === REGIONES Y MUNICIPIOS (Admin o Coordinador) ===
+    Route::middleware('role:' . Usuario::ROLE_ADMIN . ',' . Usuario::ROLE_COORDINADOR)->group(function () {
         Route::apiResource('regiones', RegionController::class);
         Route::apiResource('municipios', MunicipioController::class);
-        Route::apiResource('usuarios', UsuarioController::class);
+    });
 
-        // === EMPRENDIMIENTOS ===
+    // === EMPRENDIMIENTOS (Admin, Coordinador, Técnico) ===
+    Route::middleware('role:' . Usuario::ROLE_ADMIN . ',' . Usuario::ROLE_COORDINADOR . ',' . Usuario::ROLE_TECNICO)->group(function () {
         Route::apiResource('categorias-emprendimiento', CategoriaEmprendimientoController::class);
         Route::get('categorias-emprendimiento/{id}/emprendimientos', [CategoriaEmprendimientoController::class, 'emprendimientos']);
 
@@ -89,3 +98,4 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('compromisos-asesoria', CompromisoAsesoriaController::class);
         Route::get('asesorias/{id}/compromisos-relacionados', [CompromisoAsesoriaController::class, 'porAsesoria']);
     });
+});

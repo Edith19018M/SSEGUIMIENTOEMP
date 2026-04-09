@@ -43,14 +43,29 @@
                 </div>
             </div>
             <div class="row">
-                <div class="col-md-6">
+                {{-- Región: obligatoria, define la jerarquía Proyecto → Región → Emprendimiento --}}
+                <div class="col-md-4">
                     <div class="form-group">
-                        <label>Municipio <span class="text-danger">*</span></label>
+                        <label>Región <span class="text-danger">*</span></label>
+                        <select name="region_id" class="form-control @error('region_id') is-invalid @enderror" required>
+                            <option value="">— Seleccionar región —</option>
+                            @foreach($regiones as $reg)
+                                <option value="{{ $reg->id_region }}" {{ old('region_id') == $reg->id_region ? 'selected' : '' }}>
+                                    {{ $reg->nombre_region }}@if($reg->proyecto) — {{ $reg->proyecto->nombre_proyecto }}@endif
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('region_id')<span class="invalid-feedback">{{ $message }}</span>@enderror
+                    </div>
+                </div>
+                {{-- Municipio: opcional, para ubicación más específica --}}
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label>Municipio <small class="text-muted">(opcional)</small></label>
                         <select name="municipio_id"
                                 class="form-control @error('municipio_id') is-invalid @enderror"
                                 data-search-url="{{ route('buscar.municipios') }}"
-                                data-placeholder="— Buscar municipio —"
-                                required>
+                                data-placeholder="— Buscar municipio —">
                             <option value=""></option>
                             @if(old('municipio_id'))
                                 @php $selMun = \App\Models\Municipio::with('region')->find(old('municipio_id')) @endphp
@@ -64,9 +79,9 @@
                         @error('municipio_id')<span class="invalid-feedback">{{ $message }}</span>@enderror
                     </div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <div class="form-group">
-                        <label>Estado del Proceso</label>
+                        <label>Estado</label>
                         <select name="estado_proceso" class="form-control">
                             <option value="pendiente" {{ old('estado_proceso') == 'pendiente' ? 'selected' : '' }}>Pendiente</option>
                             <option value="activo"    {{ old('estado_proceso') == 'activo'    ? 'selected' : '' }}>Activo</option>
@@ -74,11 +89,11 @@
                         </select>
                     </div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <div class="form-group">
                         <label>Sector / Rubro</label>
                         <input type="text" name="sector_rubro" value="{{ old('sector_rubro') }}"
-                               class="form-control" placeholder="Ej. Alimentación, Textil">
+                               class="form-control" placeholder="Ej. Alimentación">
                     </div>
                 </div>
             </div>
@@ -144,8 +159,8 @@
                         <label>Sexo</label>
                         <select name="emp_sexo" class="form-control">
                             <option value="">—</option>
-                            <option value="M" {{ old('emp_sexo') == 'M' ? 'selected' : '' }}>Masculino</option>
-                            <option value="F" {{ old('emp_sexo') == 'F' ? 'selected' : '' }}>Femenino</option>
+                            <option value="M"    {{ old('emp_sexo') == 'M'    ? 'selected' : '' }}>Masculino</option>
+                            <option value="F"    {{ old('emp_sexo') == 'F'    ? 'selected' : '' }}>Femenino</option>
                             <option value="Otro" {{ old('emp_sexo') == 'Otro' ? 'selected' : '' }}>Otro</option>
                         </select>
                     </div>
@@ -165,7 +180,9 @@
                 <div class="col-md-5">
                     <div class="form-group">
                         <label>Correo electrónico</label>
-                        <input type="email" name="emp_correo" value="{{ old('emp_correo') }}" class="form-control">
+                        <input type="email" name="emp_correo" value="{{ old('emp_correo') }}"
+                               class="form-control @error('emp_correo') is-invalid @enderror">
+                        @error('emp_correo')<span class="invalid-feedback">{{ $message }}</span>@enderror
                     </div>
                 </div>
             </div>
@@ -181,12 +198,6 @@
                         <label>Año Estudio</label>
                         <input type="text" name="emp_año_estudio" value="{{ old('emp_año_estudio') }}"
                                class="form-control" placeholder="Ej. 3ro">
-                    </div>
-                </div>
-                <div class="col-md-5">
-                    <div class="form-group">
-                        <label>Dirección</label>
-                        <input type="text" name="emp_direccion" value="{{ old('emp_direccion') }}" class="form-control">
                     </div>
                 </div>
             </div>

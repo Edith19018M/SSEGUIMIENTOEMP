@@ -10,7 +10,7 @@ class PerfilEmprendedorController extends Controller
 {
     public function index()
     {
-        $emprendedorId = session('emprendedor_id');
+        $emprendedorId = auth()->user()->emprendedor_id;
 
         if (!$emprendedorId) {
             return view('perfil.sin-vinculo');
@@ -24,7 +24,7 @@ class PerfilEmprendedorController extends Controller
 
     public function edit()
     {
-        $emprendedorId = session('emprendedor_id');
+        $emprendedorId = auth()->user()->emprendedor_id;
 
         if (!$emprendedorId) {
             return redirect('/mi-perfil')->with('error', 'No tienes un perfil de emprendedor vinculado.');
@@ -37,7 +37,7 @@ class PerfilEmprendedorController extends Controller
 
     public function update(Request $request)
     {
-        $emprendedorId = session('emprendedor_id');
+        $emprendedorId = auth()->user()->emprendedor_id;
 
         if (!$emprendedorId) {
             return redirect('/mi-perfil')->with('error', 'No tienes un perfil de emprendedor vinculado.');

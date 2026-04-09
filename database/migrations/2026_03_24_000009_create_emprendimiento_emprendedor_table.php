@@ -7,7 +7,12 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Tabla pivot para relación M:N entre emprendimientos y emprendedores.
+     *
+     * DECISIÓN DE DISEÑO: actualmente el modelo Emprendedor usa FK directa
+     * (id_emprendimiento) implementando relación 1:N. Esta tabla pivot existe
+     * para una eventual migración a M:N (un emprendedor en varios emprendimientos).
+     * No se usa en el código actual; no eliminar sin migrar el FK directo antes.
      */
     public function up(): void
     {

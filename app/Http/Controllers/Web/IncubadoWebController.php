@@ -81,52 +81,108 @@ class IncubadoWebController extends Controller
     public function perfil()
     {
         $usuario = auth()->user()->load(['emprendimientoIncubacion.asesorias.compromisos']);
-        return view('incubados.perfil', compact('usuario'));
+
+        // Compañeros del mismo incubamiento
+        $companeros = collect();
+        if ($usuario->emprendimiento_id) {
+            $companeros = Usuario::where('emprendimiento_id', $usuario->emprendimiento_id)
+                ->where('id_usuario', '!=', $usuario->id_usuario)
+                ->get();
+        }
+
+        return view('incubados.perfil', compact('usuario', 'companeros'));
     }
 
-    // ── Promover Incubado → Emprendedor (Coordinador / SuperAdmin) ──────
+    // ── Formulario de confirmación de promoción colectiva ───────────────
 
-    public function promoverAEmprendedor(Request $request, $id)
+    public function showPromoverColectivo(Request $request, $id)
+    {
+        $usuarioAncla = Usuario::findOrFail($id);
+
+        if (!$usuarioAncla->esIncubado()) {
+            return back()->withErrors(['error' => 'El usuario no tiene rol Incubado.']);
+        }
+
+        // Todos los incubados del mismo emprendimiento
+        $integrantes = Usuario::where('emprendimiento_id', $usuarioAncla->emprendimiento_id)
+            ->whereHas('rol', fn($q) => $q->where('nombre_rol', Usuario::ROLE_INCUBADO))
+            ->get();
+
+        $emprendimientoIdea = $usuarioAncla->emprendimientoIncubacion;
+
+        // Emprendimientos reales disponibles para asignar como destino
+        $emprendimientosDestino = Emprendimiento::scopeReal(Emprendimiento::query())
+            ->orderBy('nombre')
+            ->get();
+
+        return view('incubados.promover-colectivo', compact(
+            'usuarioAncla', 'integrantes', 'emprendimientoIdea', 'emprendimientosDestino'
+        ));
+    }
+
+    // ── Promover TODOS los incubados del emprendimiento → Emprendedores ──
+
+    public function promoverColectivo(Request $request, $id)
     {
         $request->validate([
             'id_emprendimiento' => 'required|exists:emprendimientos,id_emprendimiento',
         ]);
 
-        $usuario = Usuario::findOrFail($id);
+        $usuarioAncla = Usuario::findOrFail($id);
 
-        if (!$usuario->esIncubado()) {
+        if (!$usuarioAncla->esIncubado()) {
             return back()->withErrors(['error' => 'El usuario no tiene rol Incubado.']);
+        }
+
+        if (!$usuarioAncla->emprendimiento_id) {
+            return back()->withErrors(['error' => 'El usuario no tiene un incubamiento asignado.']);
         }
 
         $rolEmprendedor = Rol::where('nombre_rol', Usuario::ROLE_EMPRENDEDOR)->firstOrFail();
 
-        DB::transaction(function () use ($usuario, $request, $rolEmprendedor) {
-            [$codigo, $secuencial] = $this->codigoService->generarCodigo((int) $request->id_emprendimiento);
+        // Colectar todos los incubados del mismo grupo ANTES de la transacción
+        $integrantes = Usuario::where('emprendimiento_id', $usuarioAncla->emprendimiento_id)
+            ->whereHas('rol', fn($q) => $q->where('nombre_rol', Usuario::ROLE_INCUBADO))
+            ->get();
 
-            $emprendedor = Emprendedor::create([
-                'id_emprendimiento' => $request->id_emprendimiento,
-                'nombre'            => $usuario->nombre,
-                'apellidos'         => $usuario->apellido ?? '',
-                'correo'            => $usuario->correo,
-                'celular'           => $usuario->telefono,
-                'codigo'            => $codigo,
-                'secuencial_dept'   => $secuencial,
-                'estado'            => 'activo',
-            ]);
+        if ($integrantes->isEmpty()) {
+            return back()->withErrors(['error' => 'No se encontraron integrantes para promover.']);
+        }
 
-            // Convertir el emprendimiento idea → real al promover
+        DB::transaction(function () use ($integrantes, $request, $rolEmprendedor) {
+            // 1. Convertir el emprendimiento idea → real
             Emprendimiento::where('id_emprendimiento', $request->id_emprendimiento)
                 ->update(['es_idea' => false, 'estado_proceso' => 'activo']);
 
-            $usuario->update([
-                'rol_id'            => $rolEmprendedor->id_rol,
-                'emprendedor_id'    => $emprendedor->id_emprendedor,
-                'en_incubacion'     => false,
-                'emprendimiento_id' => null,
-            ]);
+            foreach ($integrantes as $incubado) {
+                [$codigo, $secuencial] = $this->codigoService->generarCodigo(
+                    (int) $request->id_emprendimiento
+                );
+
+                // 2. Crear registro de emprendedor para cada integrante
+                $emprendedor = Emprendedor::create([
+                    'id_emprendimiento' => $request->id_emprendimiento,
+                    'nombre'            => $incubado->nombre,
+                    'apellidos'         => $incubado->apellido ?? '',
+                    'correo'            => $incubado->correo,
+                    'celular'           => $incubado->telefono,
+                    'codigo'            => $codigo,
+                    'secuencial_dept'   => $secuencial,
+                    'estado'            => 'activo',
+                ]);
+
+                // 3. Cambiar rol y vínculos del usuario
+                $incubado->update([
+                    'rol_id'            => $rolEmprendedor->id_rol,
+                    'emprendedor_id'    => $emprendedor->id_emprendedor,
+                    'en_incubacion'     => false,
+                    'emprendimiento_id' => null,
+                ]);
+            }
         });
 
-        return redirect('/usuarios/' . $id)
-            ->with('success', 'Usuario promovido a Emprendedor correctamente.');
+        $total = $integrantes->count();
+        return redirect('/emprendimientos/' . $request->id_emprendimiento)
+            ->with('success', "{$total} integrante(s) promovidos a Emprendedor correctamente.");
     }
 }

@@ -1,0 +1,13 @@
+
+ErrorException
+resources\views\usuarios\edit.blade.php:65
+
+Undefined variable $regiones
+LARAVEL 12.55.1
+PHP 8.2.12
+UNHANDLED
+CODE 0
+500
+GET
+http://127.0.0.1:8001/usuarios/3/edit
+Exception trace

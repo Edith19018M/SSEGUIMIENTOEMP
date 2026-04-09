@@ -7,6 +7,7 @@ use App\Models\SeguimientoEmprendimiento;
 use App\Models\CompromisoEmprendimiento;
 use App\Models\ActividadEmprendimiento;
 use App\Models\Emprendimiento;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 
 class SeguimientoEmpWebController extends Controller
@@ -38,11 +39,17 @@ class SeguimientoEmpWebController extends Controller
         $siguiente = (SeguimientoEmprendimiento::where('id_emprendimiento', $request->id_emprendimiento)
             ->max('numero_seguimiento') ?? 0) + 1;
 
-        $seguimiento = SeguimientoEmprendimiento::create([
-            'id_emprendimiento'  => $request->id_emprendimiento,
-            'numero_seguimiento' => $siguiente,
-            'fecha'              => $request->fecha,
-        ]);
+        try {
+            $seguimiento = SeguimientoEmprendimiento::create([
+                'id_emprendimiento'  => $request->id_emprendimiento,
+                'numero_seguimiento' => $siguiente,
+                'fecha'              => $request->fecha,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            return back()->withErrors(['id_emprendimiento' =>
+                'Ya existe un seguimiento con ese número para este emprendimiento. Intenta de nuevo.'
+            ])->withInput();
+        }
 
         return redirect('/seguimientos-emprendimiento/' . $seguimiento->id_seguimiento)
             ->with('success', 'Seguimiento creado. Ahora puede agregar compromisos y actividades.');

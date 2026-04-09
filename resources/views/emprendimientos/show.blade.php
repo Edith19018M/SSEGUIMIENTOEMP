@@ -14,7 +14,7 @@
         <div class="card card-outline card-info">
             <div class="card-header">
                 <h3 class="card-title"><i class="fas fa-info-circle mr-1"></i> Información</h3>
-                @if(session('usuario_rol') === 'Administrador')
+                @if(auth()->user()->esAdmin())
                 <div class="card-tools">
                     <a href="/emprendimientos/{{ $emprendimiento->id_emprendimiento }}/edit" class="btn btn-sm btn-warning">
                         <i class="fas fa-edit"></i>
@@ -126,7 +126,7 @@
         <div class="card card-outline card-secondary">
             <div class="card-header">
                 <h3 class="card-title"><i class="fas fa-comments mr-1"></i> Asesorías ({{ $emprendimiento->asesorias->count() }})</h3>
-                @if(in_array(session('usuario_rol'), ['Administrador', 'Coordinador']))
+                @if(auth()->user()->esAdmin() || auth()->user()->esCoordinador())
                 <div class="card-tools">
                     <a href="/asesorias/create?emprendimiento_id={{ $emprendimiento->id_emprendimiento }}"
                        class="btn btn-sm btn-secondary">

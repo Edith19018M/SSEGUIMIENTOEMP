@@ -36,11 +36,5 @@ class Municipio extends Model
         return $this->hasMany(Emprendimiento::class, 'municipio_id', 'id_municipio');
     }
 
-    /**
-     * Relación: Un municipio tiene muchas unidades productivas
-     */
-    public function unidadesProductivas(): HasMany
-    {
-        return $this->hasMany(UnidadProductiva::class, 'municipio_id', 'id_municipio');
-    }
+    // UnidadProductiva: no implementada aún; agregar modelo y migración cuando sea necesario.
 }

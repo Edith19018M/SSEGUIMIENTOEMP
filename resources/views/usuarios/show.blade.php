@@ -29,6 +29,10 @@
                 <a href="/profile/change-password" class="btn btn-warning btn-sm btn-block mt-2">
                     <i class="fas fa-key"></i> Cambiar Contraseña
                 </a>
+                @elseif(auth()->user()->esTecnico() && ($usuario->esEmprendedor() || $usuario->esIncubado()))
+                <a href="{{ route('users.reset-password.form', $usuario->id_usuario) }}" class="btn btn-warning btn-sm btn-block mt-2">
+                    <i class="fas fa-key"></i> Cambiar Contraseña
+                </a>
                 @endif
             </div>
         </div>

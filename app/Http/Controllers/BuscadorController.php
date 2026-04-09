@@ -101,7 +101,7 @@ class BuscadorController extends Controller
         $limit = self::PER_PAGE;
         $offset = ($page - 1) * $limit;
 
-        $query = Emprendedor::select('id_emprendedor', 'nombre', 'ci');
+        $query = Emprendedor::select('id_emprendedor', 'nombre', 'apellidos', 'ci');
 
         if ($q !== '') {
             $query->where('nombre', 'like', "%{$q}%")

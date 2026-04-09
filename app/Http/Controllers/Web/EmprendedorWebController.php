@@ -69,7 +69,10 @@ class EmprendedorWebController extends Controller
             'año_estudio'       => 'nullable|string|max:50',
         ]);
 
-        DB::transaction(function () use ($request) {
+        $correoUsuario   = $request->ci . '@emp.local';
+        $contrasenaPlana = Str::random(12);
+
+        DB::transaction(function () use ($request, $correoUsuario, $contrasenaPlana) {
             [$codigo, $secuencial] = $this->codigoService->generarCodigo($request->id_emprendimiento);
 
             $emprendedor = Emprendedor::create(array_merge(
@@ -82,12 +85,11 @@ class EmprendedorWebController extends Controller
             ));
 
             $rolEmprendedor = Rol::where('nombre_rol', Usuario::ROLE_EMPRENDEDOR)->firstOrFail();
-            $correoUsuario  = $emprendedor->ci . '@emp.local';
             Usuario::create([
                 'nombre'                  => $emprendedor->nombre,
                 'apellido'                => $emprendedor->apellidos,
                 'correo'                  => $correoUsuario,
-                'contraseña'              => Hash::make($emprendedor->ci),
+                'contraseña'              => Hash::make($contrasenaPlana),
                 'rol_id'                  => $rolEmprendedor->id_rol,
                 'emprendedor_id'          => $emprendedor->id_emprendedor,
                 'debe_cambiar_contrasena' => true,
@@ -95,12 +97,11 @@ class EmprendedorWebController extends Controller
         });
 
         $destino = $request->filled('redirect_to') ? $request->redirect_to : '/emprendedores';
-        $correo  = $request->ci . '@emp.local';
         return redirect($destino)
             ->with('success', 'Emprendedor registrado correctamente.')
             ->with('credenciales', [
-                'correo'     => $correo,
-                'contrasena' => $request->ci,
+                'correo'     => $correoUsuario,
+                'contrasena' => $contrasenaPlana,
             ]);
     }
 

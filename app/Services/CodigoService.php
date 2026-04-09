@@ -34,16 +34,18 @@ class CodigoService
 
         $año = date('Y');
 
-        // MAX por patrón de código: evita fallos si la cadena de relaciones tiene nulos
+        // lockForUpdate() previene race conditions: dos transacciones simultáneas
+        // no pueden leer el mismo MAX a la vez. Debe llamarse dentro de DB::transaction().
         $maxSec = Emprendedor::withTrashed()
             ->where('codigo', 'like', "%-{$año}{$abrev}%")
+            ->lockForUpdate()
             ->max('secuencial_dept') ?? 0;
 
         $secuencial = $maxSec + 1;
         $codigo     = "{$prefijo}-{$año}{$abrev}{$secuencial}";
 
         // Garantía de unicidad ante colisiones residuales
-        while (Emprendedor::withTrashed()->where('codigo', $codigo)->exists()) {
+        while (Emprendedor::withTrashed()->where('codigo', $codigo)->lockForUpdate()->exists()) {
             $secuencial++;
             $codigo = "{$prefijo}-{$año}{$abrev}{$secuencial}";
         }

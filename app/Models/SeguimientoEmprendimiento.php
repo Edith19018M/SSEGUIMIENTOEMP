@@ -5,9 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class SeguimientoEmprendimiento extends Model
 {
+    use SoftDeletes;
     protected $table = 'seguimientos_emprendimiento';
     protected $primaryKey = 'id_seguimiento';
     protected $fillable = [

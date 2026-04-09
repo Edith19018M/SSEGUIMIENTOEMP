@@ -27,7 +27,7 @@
                     </div>
                 </div>
             </form>
-            @if(session('usuario_rol') === 'Administrador')
+            @if(auth()->user()->esAdmin())
             <a href="/emprendimientos/create" class="btn btn-info btn-sm">
                 <i class="fas fa-plus"></i> Nuevo
             </a>
@@ -81,7 +81,7 @@
                             <a href="/emprendimientos/{{ $e->id_emprendimiento }}" class="btn btn-sm btn-outline-info" title="Ver">
                                 <i class="fas fa-eye"></i>
                             </a>
-                            @if(session('usuario_rol') === 'Administrador')
+                            @if(auth()->user()->esAdmin())
                             <a href="/emprendimientos/{{ $e->id_emprendimiento }}/edit" class="btn btn-sm btn-outline-warning" title="Editar">
                                 <i class="fas fa-edit"></i>
                             </a>

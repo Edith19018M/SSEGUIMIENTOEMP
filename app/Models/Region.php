@@ -36,10 +36,27 @@ class Region extends Model
     }
 
     /**
-     * Relación many-to-many: Una región puede tener muchos usuarios asignados
+     * Relación many-to-many: Una región puede tener muchos usuarios asignados (todos los roles)
      */
     public function usuariosAsignados()
     {
         return $this->belongsToMany(Usuario::class, 'usuario_region', 'id_region', 'id_usuario');
+    }
+
+    /**
+     * Técnicos asignados a esta región (subconjunto del pivot usuariosAsignados).
+     */
+    public function tecnicos()
+    {
+        return $this->belongsToMany(Usuario::class, 'usuario_region', 'id_region', 'id_usuario')
+            ->whereHas('rol', fn($q) => $q->where('nombre_rol', Usuario::ROLE_TECNICO));
+    }
+
+    /**
+     * Emprendimientos de la región (vínculo directo vía region_id).
+     */
+    public function emprendimientos()
+    {
+        return $this->hasMany(\App\Models\Emprendimiento::class, 'region_id', 'id_region');
     }
 }

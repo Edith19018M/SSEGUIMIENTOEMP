@@ -42,14 +42,28 @@
                 </div>
             </div>
             <div class="row">
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <div class="form-group">
-                        <label>Municipio <span class="text-danger">*</span></label>
+                        <label>Región <span class="text-danger">*</span></label>
+                        <select name="region_id" class="form-control @error('region_id') is-invalid @enderror" required>
+                            <option value="">— Seleccionar región —</option>
+                            @foreach($regiones as $reg)
+                                <option value="{{ $reg->id_region }}"
+                                    {{ old('region_id', $emprendimiento->region_id) == $reg->id_region ? 'selected' : '' }}>
+                                    {{ $reg->nombre_region }}@if($reg->proyecto) — {{ $reg->proyecto->nombre_proyecto }}@endif
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('region_id')<span class="invalid-feedback">{{ $message }}</span>@enderror
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label>Municipio <small class="text-muted">(opcional)</small></label>
                         <select name="municipio_id"
                                 class="form-control @error('municipio_id') is-invalid @enderror"
                                 data-search-url="{{ route('buscar.municipios') }}"
-                                data-placeholder="— Buscar municipio —"
-                                required>
+                                data-placeholder="— Buscar municipio —">
                             <option value=""></option>
                             @php
                                 $selId  = old('municipio_id', $emprendimiento->municipio_id);
@@ -64,7 +78,7 @@
                         @error('municipio_id')<span class="invalid-feedback">{{ $message }}</span>@enderror
                     </div>
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <div class="form-group">
                         <label>Estado del Proceso</label>
                         <select name="estado_proceso" class="form-control">

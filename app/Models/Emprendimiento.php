@@ -18,6 +18,7 @@ class Emprendimiento extends Model
         'nombre',
         'categoria_id',
         'municipio_id',
+        'region_id',
         'estado_proceso',
         'direccion',
         'sector_rubro',
@@ -39,6 +40,17 @@ class Emprendimiento extends Model
         return $query->where('es_idea', true);
     }
 
+    /**
+     * Filtra emprendimientos que pertenecen al proyecto dado
+     * a través de su region_id → regiones.id_proyecto.
+     */
+    public function scopeDelProyecto($query, int $proyectoId)
+    {
+        return $query->whereHas('region', fn($q) =>
+            $q->where('id_proyecto', $proyectoId)
+        );
+    }
+
     // ── Relaciones ──────────────────────────────────────────────────────
     public function categoria(): BelongsTo
     {
@@ -48,6 +60,11 @@ class Emprendimiento extends Model
     public function municipio(): BelongsTo
     {
         return $this->belongsTo(Municipio::class, 'municipio_id', 'id_municipio');
+    }
+
+    public function region(): BelongsTo
+    {
+        return $this->belongsTo(Region::class, 'region_id', 'id_region');
     }
 
     public function emprendedores(): HasMany

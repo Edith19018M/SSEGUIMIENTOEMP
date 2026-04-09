@@ -12,9 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->validateCsrfTokens(except: [
-            'logout',
-        ]);
+        // No se excluye ninguna ruta del CSRF; el formulario de logout incluye @csrf.
         $middleware->alias([
             'web.auth'     => \App\Http\Middleware\WebAuthMiddleware::class,
             'check.status' => \App\Http\Middleware\CheckUserStatus::class,

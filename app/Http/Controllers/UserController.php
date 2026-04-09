@@ -172,14 +172,15 @@ class UserController extends Controller
 
         $usuario = Usuario::where('correo', $request->correo)->first();
 
+        // Respuesta genérica para evitar enumeración de cuentas.
         if (!$usuario) {
-            return back()->withErrors(['correo' => 'No encontramos una cuenta con ese correo']);
+            return view('auth.reset-link-sent', ['email' => $request->correo]);
         }
 
         $token = Str::random(60);
         $usuario->update([
             'token_recuperacion' => Hash::make($token),
-            'fecha_expiration_token' => now()->addHours(24)
+            'token_expires_at' => now()->addHours(24)
         ]);
 
         $link = url("/reset-password/{$token}?correo=" . urlencode($usuario->correo));
@@ -220,14 +221,14 @@ class UserController extends Controller
             return back()->withErrors(['token' => 'Token inválido o expirado']);
         }
 
-        if ($usuario->fecha_expiration_token && $usuario->fecha_expiration_token->isPast()) {
+        if ($usuario->token_expires_at && $usuario->token_expires_at->isPast()) {
             return back()->withErrors(['token' => 'El token ha expirado. Intenta nuevamente']);
         }
 
         $usuario->update([
             'contraseña' => Hash::make($request->contrasena),
             'token_recuperacion' => null,
-            'fecha_expiration_token' => null
+            'token_expires_at' => null
         ]);
 
         return redirect('/login')->with('success', 'Contraseña actualizada. Inicia sesión nuevamente');
@@ -238,8 +239,10 @@ class UserController extends Controller
      */
     public function edit(Usuario $usuario)
     {
-        $roles = Rol::all();
-        return view('usuarios.edit', compact('usuario', 'roles'));
+        $usuario->load('municipio.region', 'emprendedor');
+        $roles    = Rol::all();
+        $regiones = \App\Models\Region::orderBy('nombre_region')->get();
+        return view('usuarios.edit', compact('usuario', 'roles', 'regiones'));
     }
 
     /**
@@ -258,6 +261,72 @@ class UserController extends Controller
         $usuario->update($validated);
 
         return redirect("/usuarios/{$usuario->id_usuario}")->with('success', 'Usuario actualizado correctamente');
+    }
+
+    // ── Gestión de contraseña por Técnico ────────────────────────────────
+
+    /**
+     * Verifica que el Técnico autenticado tenga permiso de gestionar
+     * las credenciales del usuario objetivo (debe ser Emprendedor o Incubado
+     * cuyo emprendimiento esté en una región asignada al técnico).
+     * Admin y Coordinador pasan siempre.
+     */
+    private function tecnicoPuedeGestionarUsuario(Usuario $objetivo): bool
+    {
+        $actor = auth()->user();
+
+        if ($actor->esAdmin() || $actor->esCoordinador()) {
+            return true;
+        }
+
+        if (!$actor->esTecnico()) {
+            return false;
+        }
+
+        // Solo puede gestionar Emprendedores e Incubados
+        if (!$objetivo->esEmprendedor() && !$objetivo->esIncubado()) {
+            return false;
+        }
+
+        $regionIdsAsignadas = $actor->regiones()->pluck('regiones.id_region');
+
+        // Determinar región del usuario objetivo
+        if ($objetivo->esEmprendedor()) {
+            $regionId = $objetivo->emprendedor?->emprendimiento?->region_id;
+        } else {
+            $regionId = $objetivo->emprendimientoIncubacion?->region_id;
+        }
+
+        return $regionId && $regionIdsAsignadas->contains($regionId);
+    }
+
+    public function showResetForTecnico(Usuario $usuario)
+    {
+        if (!$this->tecnicoPuedeGestionarUsuario($usuario)) {
+            return redirect('/usuarios')->with('error', 'No tienes permiso para gestionar este usuario.');
+        }
+
+        return view('usuarios.reset-password-tecnico', compact('usuario'));
+    }
+
+    public function resetForTecnico(Request $request, Usuario $usuario)
+    {
+        if (!$this->tecnicoPuedeGestionarUsuario($usuario)) {
+            return redirect('/usuarios')->with('error', 'No tienes permiso para gestionar este usuario.');
+        }
+
+        $request->validate([
+            'contrasena_nueva'              => 'required|string|min:8|confirmed',
+            'debe_cambiar_contrasena'       => 'nullable|boolean',
+        ]);
+
+        $usuario->update([
+            'contraseña'              => \Illuminate\Support\Facades\Hash::make($request->contrasena_nueva),
+            'debe_cambiar_contrasena' => $request->boolean('debe_cambiar_contrasena', true),
+        ]);
+
+        return redirect("/usuarios/{$usuario->id_usuario}")
+            ->with('success', "Contraseña de {$usuario->nombre} actualizada correctamente.");
     }
 
     /**

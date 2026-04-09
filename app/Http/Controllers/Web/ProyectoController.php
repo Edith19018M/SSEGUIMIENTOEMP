@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Proyecto;
+use App\Models\Region;
 
 class ProyectoController extends Controller
 {
@@ -51,11 +52,22 @@ class ProyectoController extends Controller
     public function show(string $id)
     {
         $proyecto = Proyecto::findOrFail($id);
-        $emprendimientos = $proyecto->emprendimientos()
+
+        $regiones = Region::where('id_proyecto', $proyecto->id_proyecto)
+            ->withCount([
+                'municipios',
+                'tecnicos',
+                'emprendimientos as emprendimientos_reales' => fn($q) => $q->where('es_idea', false),
+                'emprendimientos as incubamientos'          => fn($q) => $q->where('es_idea', true),
+            ])
+            ->orderBy('nombre_region')
+            ->get();
+
+        $emprendimientos = $proyecto->getEmprendimientos()
             ->with(['municipio.region', 'emprendedores'])
             ->get();
 
-        return view('proyectos.show', compact('proyecto', 'emprendimientos'));
+        return view('proyectos.show', compact('proyecto', 'regiones', 'emprendimientos'));
     }
 
     /**
