@@ -9,6 +9,61 @@
 @section('content')
 @php $dashboardUsuario = $usuario ?? auth()->user(); @endphp
 
+<!-- Sección de Proyectos Activos -->
+@if($proyectos->count() > 0)
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card card-outline card-success">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-project-diagram mr-1"></i> Proyectos Activos</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    @foreach($proyectos as $proyecto)
+                    <div class="col-md-6 mb-3">
+                        <div class="card border-success">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ $proyecto->nombre_proyecto }}</h5>
+                                <p class="card-text">{{ $proyecto->descripcion }}</p>
+                                @if($proyecto->informacion_general)
+                                    <div class="small text-muted">
+                                        @if(isset($proyecto->informacion_general['convocatorias']))
+                                            <p><strong>Convocatorias:</strong> {{ $proyecto->informacion_general['convocatorias'] }}</p>
+                                        @endif
+                                        @if(isset($proyecto->informacion_general['emprendimientos']))
+                                            <p><strong>Emprendimientos:</strong> {{ $proyecto->informacion_general['emprendimientos'] }}</p>
+                                        @endif
+                                    </div>
+                                @endif
+                                <div class="mt-3">
+                                    <span class="badge badge-info">{{ $proyecto->emprendimientos_count ?? 0 }} emprendimientos</span>
+                                    <a href="{{ route('proyectos.show', ['proyecto' => $proyecto->id_proyecto]) }}" class="btn btn-sm btn-outline-success float-right">Ver emprendimientos</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endif
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card card-outline card-info">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-flask mr-1"></i> Preincubadora</h3>
+            </div>
+            <div class="card-body">
+                <p class="mb-3">Registra nuevos emprendedores dentro de la preincubadora. Aquí puedes iniciar el proceso de preinscripción y gestión de candidatos antes de asignarlos a un emprendimiento formal.</p>
+                <a href="{{ route('preinscripcion.create') }}" class="btn btn-primary">Registrar nuevo emprendedor</a>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Sección de Bienvenida con Perfil -->
 <div class="row mb-4">
     <div class="col-md-12">
@@ -34,6 +89,78 @@
                         </small>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card card-outline card-secondary">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-link mr-1"></i> Acceso rápido</h3>
+            </div>
+            <div class="card-body">
+                @if($dashboardUsuario->esAdmin())
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <a href="/dashboard" class="btn btn-block btn-primary">Panel General</a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="/usuarios" class="btn btn-block btn-info">Usuarios</a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="/proyectos" class="btn btn-block btn-success">Proyectos</a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="/emprendimientos" class="btn btn-block btn-warning">Emprendimientos</a>
+                        </div>
+                    </div>
+                @elseif($dashboardUsuario->esCoordinador())
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <a href="/emprendedores" class="btn btn-block btn-primary">Emprendedores</a>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <a href="/emprendimientos" class="btn btn-block btn-success">Emprendimientos</a>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <a href="/asesorias" class="btn btn-block btn-info">Asesorías</a>
+                        </div>
+                    </div>
+                @elseif($dashboardUsuario->esTecnico())
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <a href="/seguimientos-emprendimiento" class="btn btn-block btn-primary">Seguimientos</a>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <a href="/emprendimientos" class="btn btn-block btn-success">Emprendimientos</a>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <a href="/profile" class="btn btn-block btn-info">Mi Perfil</a>
+                        </div>
+                    </div>
+                @elseif($dashboardUsuario->esEmprendedor())
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <a href="/mi-perfil" class="btn btn-block btn-success">Mi Perfil</a>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <a href="/emprendimientos" class="btn btn-block btn-primary">Mis Emprendimientos</a>
+                        </div>
+                    </div>
+                @elseif($dashboardUsuario->esIncubado())
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <a href="/mi-incubacion" class="btn btn-block btn-success">Mi Incubación</a>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <a href="/preinscripciones/crear" class="btn btn-block btn-primary">Preinscripción</a>
+                        </div>
+                    </div>
+                @else
+                    <p class="text-muted mb-0">Accede al sistema para ver tus opciones disponibles.</p>
+                @endif
             </div>
         </div>
     </div>

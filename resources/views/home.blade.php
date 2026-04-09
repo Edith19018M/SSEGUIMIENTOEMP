@@ -6,248 +6,173 @@
     <title>SSISTEMALED — Sistema de Seguimiento de Emprendedores</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
     <style>
-        .hero-section {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 100px 0;
-            min-height: 60vh;
-        }
-        .hero-section h1 {
-            font-size: 3.5rem;
-            font-weight: 700;
-            margin-bottom: 1rem;
-        }
-        .hero-section p {
-            font-size: 1.3rem;
-            margin-bottom: 2rem;
-        }
-        .feature-card {
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            border: none;
-            border-radius: 15px;
-        }
-        .feature-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
-        }
-        .feature-icon {
-            font-size: 3rem;
-            color: #667eea;
-            margin-bottom: 1rem;
-        }
-        .cta-button {
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            border: none;
-            padding: 15px 40px;
-            font-size: 1.2rem;
-            font-weight: 600;
-            border-radius: 50px;
-            color: white;
-            text-decoration: none;
-            display: inline-block;
-            transition: all 0.3s ease;
-        }
-        .cta-button:hover {
-            transform: scale(1.05);
-            color: white;
-            text-decoration: none;
-        }
-        .stats-section {
-            background-color: #f8f9fa;
-            padding: 60px 0;
-        }
-        .stat-number {
-            font-size: 2.5rem;
-            font-weight: 700;
-            color: #667eea;
-        }
-        .navbar-brand {
-            font-weight: bold;
-            font-size: 1.5rem;
-        }
-        .footer {
-            background-color: #343a40;
-            color: white;
-            padding: 40px 0;
-            margin-top: 60px;
-        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f1f3f6; color: #202020; }
+        .topbar { background: #1b3f80; }
+        .topbar .nav-link { color: rgba(255,255,255,.9); font-weight: 500; }
+        .topbar .nav-link:hover, .topbar .nav-link.active { color: white; }
+        .topbar .btn-login { border-radius: 40px; background: #ff6a00; border: 1px solid #ff6a00; color: white; padding: .6rem 1.4rem; font-weight: 700; }
+        .topbar .btn-login:hover { background: #ff853f; border-color: #ff853f; }
+        .hero { position: relative; min-height: 80vh; background: linear-gradient(90deg, rgba(27,63,128,.88), rgba(27,63,128,.55)), url('https://via.placeholder.com/1600x900/0e3978/ffffff?text=CEMSE') center/cover no-repeat; display: flex; align-items: center; }
+        .hero .hero-content { max-width: 640px; }
+        .hero h1 { font-size: 3.75rem; font-weight: 800; line-height: 1.05; letter-spacing: .5px; }
+        .hero p { font-size: 1.15rem; line-height: 1.8; color: rgba(255,255,255,.9); }
+        .btn-cta { background: #ff6a00; border: none; border-radius: 50px; padding: 1rem 2rem; font-size: 1rem; font-weight: 700; }
+        .btn-cta:hover { background: #ff8c42; }
+        .section-title { font-size: 2.3rem; font-weight: 800; letter-spacing: 1px; margin-bottom: 1.5rem; }
+        .project-card { border-radius: 20px; border: 1px solid rgba(0,0,0,.08); background: white; min-height: 280px; transition: transform .25s ease, box-shadow .25s ease; }
+        .project-card:hover { transform: translateY(-8px); box-shadow: 0 20px 45px rgba(0,0,0,.08); }
+        .project-card .card-body { display: flex; flex-direction: column; justify-content: space-between; }
+        .project-card h5 { font-weight: 700; }
+        .project-card p { color: #5f6771; }
+        .project-card .btn-outline-custom { border-color: #1b3f80; color: #1b3f80; }
+        .project-card .btn-outline-custom:hover { background: #1b3f80; color: white; }
+        .about-card { border-radius: 20px; border: 1px solid rgba(0,0,0,.08); background: white; }
+        .about-card .btn-blog { border-radius: 50px; background: #1b3f80; border: none; color: white; padding: .8rem 1.6rem; }
+        .about-card .btn-blog:hover { background: #16356f; }
+        .calendar-card, .info-card { border-radius: 20px; background: white; border: 1px solid rgba(0,0,0,.08); }
+        .info-card { padding: 2rem; }
+        .footer-custom { background: #1b3f80; color: white; padding: 3rem 0; }
+        .footer-custom a { color: rgba(255,255,255,.85); text-decoration: none; }
+        .footer-custom a:hover { color: white; }
+        @media (max-width: 991px) { .hero h1 { font-size: 2.7rem; } }
     </style>
 </head>
 <body>
+    <header class="topbar py-3">
+        <div class="container d-flex flex-wrap align-items-center justify-content-between">
+            <a href="/" class="navbar-brand text-white font-weight-bold mb-0">CEMSE</a>
+            <nav class="d-none d-lg-flex align-items-center">
+                <a class="nav-link px-3" href="#inicio">Inicio</a>
+                <a class="nav-link px-3" href="#sobre-mi">Sobre nosotros</a>
+                <a class="nav-link px-3" href="#proyectos">Proyectos</a>
+                <a class="nav-link px-3" href="{{ route('emprendimientos.index') }}">Emprendimientos</a>
+                <a class="nav-link px-3" href="#servicios">Servicios</a>
+                <a class="nav-link px-3" href="#contactos">Contactos</a>
+            </nav>
+            <a href="/login" class="btn btn-login">Iniciar Sesión</a>
+        </div>
+    </header>
 
-    {{-- Navbar --}}
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <section class="hero" id="inicio">
         <div class="container">
-            <a class="navbar-brand" href="/">
-                <i class="fas fa-rocket text-warning mr-2"></i>
-                SSISTEMALED
-            </a>
-            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ml-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="#inicio">Inicio</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#servicios">Servicios</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#estadisticas">Estadísticas</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/login">Iniciar Sesión</a>
-                    </li>
-                </ul>
+            <div class="hero-content text-white">
+                <span class="badge badge-warning text-dark px-3 py-2 font-weight-bold">Proyectos Activos</span>
+                <h1 class="mt-4">Transforma tus ideas en emprendimientos con formación técnica y acompañamiento.</h1>
+                <p class="mt-4">CEMSE impulsa el desarrollo de emprendedores con asesorías, capacitación y rutas claras para alcanzar resultados reales.</p>
+                <a href="#proyectos" class="btn btn-cta mt-4">Ver Proyectos</a>
             </div>
         </div>
-    </nav>
+    </section>
 
-    {{-- Hero Section --}}
-    <section class="hero-section" id="inicio">
+    <section class="py-5" id="proyectos">
         <div class="container">
-            <div class="row align-items-center">
-                <div class="col-lg-6">
-                    <h1>Únete a Nuestra Preincubadora</h1>
-                    <p class="lead">
-                        Ingresa tus datos en nuestro formulario de preinscripción y comienza tu proceso
-                        de incubación empresarial. Te guiaremos paso a paso en la creación y desarrollo
-                        de tu emprendimiento.
-                    </p>
-                    <div class="d-flex flex-column flex-sm-row gap-3">
-                        <a href="/preinscripciones/crear" class="cta-button">
-                            <i class="fas fa-file-alt mr-2"></i>
-                            Preinscribirme Ahora
-                        </a>
-                        <a href="#servicios" class="btn btn-outline-light btn-lg">
-                            <i class="fas fa-info-circle mr-2"></i>
-                            Conocer el Proceso
-                        </a>
+            <div class="text-center mb-5">
+                <h2 class="section-title">Proyectos</h2>
+            </div>
+            <div class="row">
+                @foreach($proyectos as $proyecto)
+                    <div class="col-md-4 mb-4">
+                        <div class="project-card p-4 h-100">
+                            <div>
+                                <h5>{{ $proyecto->nombre_proyecto }}</h5>
+                                <p>{{ Str::limit($proyecto->descripcion, 120) }}</p>
+                            </div>
+                            <a href="{{ route('proyecto.show', $proyecto) }}" class="btn btn-outline-custom btn-sm">Saber más</a>
+                        </div>
                     </div>
-                </div>
-                <div class="col-lg-6 text-center">
-                    <img src="https://via.placeholder.com/500x400/667eea/ffffff?text=Emprendimiento" alt="Emprendimiento" class="img-fluid rounded shadow">
+                @endforeach
+                @for($i = $proyectos->count(); $i < 3; $i++)
+                    <div class="col-md-4 mb-4">
+                        <div class="project-card p-4 h-100">
+                            <div>
+                                <h5>Proyecto {{ $i + 1 }}</h5>
+                                <p>Próximamente más proyectos con convocatorias abiertas y servicios especializados.</p>
+                            </div>
+                            <a href="/login" class="btn btn-outline-custom btn-sm">Saber más</a>
+                        </div>
+                    </div>
+                @endfor
+            </div>
+        </div>
+    </section>
+
+    <section class="py-5" id="sobre-mi" style="background: #eef2f9;">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="about-card p-4 d-flex flex-column flex-md-row">
+                        <div class="pr-md-4 mb-4 mb-md-0" style="flex:1;">
+                            <h3 class="font-weight-bold">CEMSE</h3>
+                            <p class="text-muted">Centro de Emprendimiento y Desarrollo Empresarial. Brindamos apoyo integral a emprendedores con formación especializada, asesorías técnicas y acompañamiento en todas las etapas del proceso emprendedor.</p>
+                            <a href="#proyectos" class="btn btn-blog">Explora Proyectos</a>
+                        </div>
+                        <div class="flex-fill">
+                            <h4>Sobre nosotros</h4>
+                            <p class="text-muted">En CEMSE trabajamos con enfoque técnico y social para fortalecer emprendimientos desde la formación hasta la comercialización.</p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
-    {{-- Servicios Section --}}
+    <section class="py-5" id="recursos">
+        <div class="container">
+            <div class="calendar-card p-5 text-center mb-4">
+                <h2 class="section-title">Calendario</h2>
+                <p class="text-muted">Próximos eventos y actividades de formación técnica para emprendedores.</p>
+            </div>
+        </div>
+    </section>
+
     <section class="py-5" id="servicios">
         <div class="container">
             <div class="row">
-                <div class="col-12 text-center mb-5">
-                    <h2 class="display-4 font-weight-bold">Nuestros Servicios</h2>
-                    <p class="lead text-muted">Todo lo que necesitas para iniciar y crecer tu emprendimiento</p>
-                </div>
-            </div>
-            <div class="row">
                 <div class="col-md-6 mb-4">
-                    <div class="card feature-card h-100 text-center p-4">
-                        <div class="card-body">
-                            <i class="fas fa-seedling feature-icon"></i>
-                            <h5 class="card-title font-weight-bold">Preincubadora Empresarial</h5>
-                            <p class="card-text">
-                                Ingresa a nuestra preincubadora completando el formulario de preinscripción.
-                                Te acompañaremos desde la idea inicial hasta la creación de tu emprendimiento.
-                            </p>
-                            <a href="/preinscripciones/crear" class="btn btn-primary">
-                                Preinscribirme
-                            </a>
-                        </div>
+                    <div class="info-card">
+                        <h4>MISIÓN</h4>
+                        <p>Lorem Ipsum es simplemente el texto de relleno de las imprentas y archivos de texto. Lorem Ipsum ha sido el texto de relleno estándar de las industrias desde el año 1500, cuando un impresor ...</p>
                     </div>
                 </div>
                 <div class="col-md-6 mb-4">
-                    <div class="card feature-card h-100 text-center p-4">
-                        <div class="card-body">
-                            <i class="fas fa-chart-line feature-icon"></i>
-                            <h5 class="card-title font-weight-bold">Proceso de Incubación</h5>
-                            <p class="card-text">
-                                Una vez preinscrito, recibirás seguimiento personalizado, asesorías especializadas
-                                y herramientas para el desarrollo y crecimiento de tu emprendimiento.
-                            </p>
-                            <a href="/preinscripciones/crear" class="btn btn-primary">
-                                Comenzar Proceso
-                            </a>
-                        </div>
+                    <div class="info-card">
+                        <h4>VISIÓN</h4>
+                        <p>Lorem Ipsum es simplemente el texto de relleno de las imprentas y archivos de texto. Lorem Ipsum ha sido el texto de relleno estándar de las industrias desde el año 1500, cuando un impresor ...</p>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    {{-- Estadísticas Section --}}
-    <section class="stats-section" id="estadisticas">
+    <footer class="footer-custom" id="contactos">
         <div class="container">
             <div class="row">
-                <div class="col-12 text-center mb-5">
-                    <h2 class="display-4 font-weight-bold">Nuestro Impacto</h2>
-                    <p class="lead text-muted">Únete a una comunidad creciente de emprendedores exitosos</p>
-                </div>
-            </div>
-            <div class="row text-center">
-                <div class="col-md-3 mb-4">
-                    <div class="stat-number">300+</div>
-                    <p class="text-muted font-weight-bold">Ideas en Preincubadora</p>
+                <div class="col-md-6 mb-4">
+                    <h5>CEMSE</h5>
+                    <p>Centro de Emprendimiento y Desarrollo Empresarial</p>
                 </div>
                 <div class="col-md-3 mb-4">
-                    <div class="stat-number">150+</div>
-                    <p class="text-muted font-weight-bold">Emprendimientos Creados</p>
+                    <h5>Contacto</h5>
+                    <p>Teléfono: (123) 456-7890</p>
+                    <p>Correo: info@cemse.org</p>
                 </div>
                 <div class="col-md-3 mb-4">
-                    <div class="stat-number">200+</div>
-                    <p class="text-muted font-weight-bold">Asesorías Realizadas</p>
-                </div>
-                <div class="col-md-3 mb-4">
-                    <div class="stat-number">85%</div>
-                    <p class="text-muted font-weight-bold">Tasa de Éxito</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="py-5 bg-primary text-white">
-        <div class="container text-center">
-            <h2 class="display-4 font-weight-bold mb-4">¿Tienes una Idea de Negocio?</h2>
-            <p class="lead mb-4">
-                No esperes más. Completa tu preinscripción y comienza tu proceso de incubación empresarial.
-                Te guiaremos paso a paso en la creación de tu emprendimiento.
-            </p>
-            <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
-                <a href="/preinscripciones/crear" class="cta-button">
-                    <i class="fas fa-rocket mr-2"></i>
-                    Iniciar Mi Preinscripción
-                </a>
-                <a href="#servicios" class="btn btn-outline-light btn-lg">
-                    <i class="fas fa-question-circle mr-2"></i>
-                    ¿Cómo Funciona?
-                </a>
-            </div>
-        </div>
-    </section>
-
-    {{-- Footer --}}
-    <footer class="footer">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-4 mb-4">
-                    <h5 class="font-weight-bold">SSISTEMALED</h5>
-                    <p>Sistema de Seguimiento de Emprendedores para el desarrollo empresarial sostenible.</p>
-                </div>
-                <div class="col-md-4 mb-4">
-                    <h5 class="font-weight-bold">Enlaces Rápidos</h5>
+                    <h5>Enlaces</h5>
                     <ul class="list-unstyled">
-                        <li><a href="/preinscripciones/crear" class="text-white">Preinscripción</a></li>
-                        <li><a href="/login" class="text-white">Iniciar Sesión</a></li>
-                        <li><a href="#servicios" class="text-white">Nuestros Servicios</a></li>
+                        <li><a href="#inicio">Inicio</a></li>
+                        <li><a href="#proyectos">Proyectos</a></li>
+                        <li><a href="#servicios">Servicios</a></li>
                     </ul>
                 </div>
-                <div class="col-md-4 mb-4">
-                    <h5 class="font-weight-bold">Contacto</h5>
-                    <p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
                         <i class="fas fa-envelope mr-2"></i> info@ssistemaled.com<br>
                         <i class="fas fa-phone mr-2"></i> +1 (555) 123-4567<br>
                         <i class="fas fa-map-marker-alt mr-2"></i> Ciudad, País
@@ -256,7 +181,7 @@
             </div>
             <hr class="my-4">
             <div class="text-center">
-                <p>&copy; 2026 SSISTEMALED. Todos los derechos reservados.</p>
+                <p>&copy; 2026 CEMSE. Todos los derechos reservados.</p>
             </div>
         </div>
     </footer>

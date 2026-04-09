@@ -13,6 +13,7 @@ use App\Http\Controllers\Web\FormularioAsesoriaController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\IncubadoWebController;
 use App\Http\Controllers\Web\PerfilEmprendedorController;
+use App\Http\Controllers\Web\ProyectoController;
 use App\Http\Controllers\Web\SeguimientoEmpWebController;
 use App\Http\Controllers\Web\TerritorialWebController;
 use App\Http\Controllers\Web\UsuarioWebController;
@@ -30,6 +31,8 @@ $INCUBADO    = 'role:' . Usuario::ROLE_INCUBADO;
 
 // ===== PÁGINA PRINCIPAL (pública) =====
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/proyecto/{id}', [HomeController::class, 'showProyecto'])->name('proyecto.show');
+Route::get('/emprendimientos', [HomeController::class, 'emprendimientos'])->name('emprendimientos.index');
 
 // ===== AUTH =====
 Route::get('/login', [AuthWebController::class, 'showLogin'])->name('login');
@@ -209,5 +212,8 @@ Route::middleware(['web.auth', 'check.status'])->group(function () use ($ADMIN, 
         Route::post('/categorias/emprendimiento',        [CategoriaWebController::class, 'storeEmprendimiento']);
         Route::put('/categorias/emprendimiento/{id}',    [CategoriaWebController::class, 'updateEmprendimiento']);
         Route::delete('/categorias/emprendimiento/{id}', [CategoriaWebController::class, 'destroyEmprendimiento']);
+
+        // ── Proyectos (solo Admin) ──────────────────────────────────────────
+        Route::resource('proyectos', ProyectoController::class)->middleware('role:Administrador');
     });
 });

@@ -40,7 +40,7 @@
 
         html, body {
             max-width: 100vw;
-            overflow-x: auto;
+            overflow-x: hidden;
             overflow-y: auto;
             width: 100%;
             height: 100%;
@@ -112,6 +112,17 @@
             }
         }
 
+        @media (max-width: 576px) {
+            html, body {
+                overflow-x: hidden !important;
+            }
+
+            .main-sidebar {
+                width: 280px !important;
+                max-width: 85vw !important;
+            }
+        }
+
         .sidebar-dark-primary .nav-sidebar>.nav-item>.nav-link.active, .sidebar-dark-primary .nav-sidebar>.nav-item>.nav-link:hover {
             background: #2f4f6f !important;
             color: #ffffff !important;
@@ -130,7 +141,7 @@
 
         .content-wrapper {
             background: var(--background) !important;
-            overflow-x: auto;
+            overflow-x: hidden;
             width: 100% !important;
         }
 
@@ -557,14 +568,15 @@
             </li>
             <li class="nav-item d-none d-sm-inline-block">
                 @php $authUser = auth()->user(); @endphp
-                @php $homeUrl = $authUser?->esIncubado() ? '/mi-incubacion' : ($authUser?->esEmprendedor() ? '/mi-perfil' : '/dashboard'); @endphp
+                @php $homeUrl = $authUser ? ($authUser->esIncubado() ? '/mi-incubacion' : ($authUser->esEmprendedor() ? '/mi-perfil' : '/dashboard')) : '/'; @endphp
                 <a href="{{ $homeUrl }}" class="nav-link font-weight-bold">SSISTEMALED — Emprendedores</a>
             </li>
         </ul>
         <ul class="navbar-nav ml-auto">
+            @if($authUser)
             <!-- User Dropdown --><li class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                    @if($authUser && $authUser->foto_url)
+                    @if($authUser->foto_url)
                         <img src="{{ $authUser->foto_url }}" alt="Foto de perfil" class="img-circle" width="28" height="28" style="object-fit: cover;">
                     @else
                         <i class="fas fa-user-circle"></i>
@@ -573,7 +585,7 @@
                 </a>
                 <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
                     <div class="dropdown-header text-center">
-                        @if($authUser && $authUser->foto_url)
+                        @if($authUser->foto_url)
                             <img src="{{ $authUser->foto_url }}" alt="Foto de perfil" class="img-circle mb-2" width="48" height="48" style="object-fit: cover;">
                         @else
                             <i class="fas fa-user-circle fa-2x mb-2"></i>
@@ -600,6 +612,14 @@
                     </form>
                 </div>
             </li>
+            @else
+            <!-- Login Link for Public Pages -->
+            <li class="nav-item">
+                <a class="nav-link" href="/login">
+                    <i class="fas fa-sign-in-alt mr-1"></i> Iniciar Sesión
+                </a>
+            </li>
+            @endif
         </ul>
     </nav>
 
@@ -608,6 +628,7 @@
     </div>
 
     {{-- Sidebar --}}
+    @if($authUser)
     <aside class="main-sidebar sidebar-dark-primary elevation-4">
         <a href="/dashboard" class="brand-link text-center">
             <span class="brand-text font-weight-bold">
@@ -747,6 +768,7 @@
             </nav>
         </div>
     </aside>
+    @endif
 
     <div class="content-wrapper">
         <div class="content-header">
@@ -757,7 +779,7 @@
                     </div>
                     <div class="col-sm-6">
                         <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="/dashboard">Inicio</a></li>
+                            <li class="breadcrumb-item"><a href="{{ $authUser ? '/dashboard' : '/' }}">{{ $authUser ? 'Dashboard' : 'Inicio' }}</a></li>
                             @yield('breadcrumb')
                         </ol>
                     </div>

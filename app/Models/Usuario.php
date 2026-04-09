@@ -117,4 +117,9 @@ class Usuario extends Authenticatable
     {
         return $this->belongsTo(Emprendimiento::class, 'emprendimiento_id', 'id_emprendimiento');
     }
+
+    public function regiones()
+    {
+        return $this->belongsToMany(Region::class, 'usuario_region', 'id_usuario', 'id_region');
+    }
 }

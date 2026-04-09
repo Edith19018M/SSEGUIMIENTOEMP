@@ -21,6 +21,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // === CREAR PROYECTOS ===
+        $this->call(ProyectoSeeder::class);
         // === CREAR ROLES ===
         $rolAdmin = Rol::firstOrCreate(['nombre_rol' => 'Administrador']);
         $rolCoordinador = Rol::firstOrCreate(['nombre_rol' => 'Coordinador']);
