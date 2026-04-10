@@ -25,7 +25,6 @@ class Usuario extends Authenticatable
         'biografia',
         'rol_id',
         'region_id',
-        'municipio_id',
         'emprendedor_id',
         'emprendimiento_id',
         'idea_negocio',
@@ -101,11 +100,6 @@ class Usuario extends Authenticatable
     public function region(): BelongsTo
     {
         return $this->belongsTo(Region::class, 'region_id', 'id_region');
-    }
-
-    public function municipio(): BelongsTo
-    {
-        return $this->belongsTo(Municipio::class, 'municipio_id', 'id_municipio');
     }
 
     public function emprendedor(): BelongsTo

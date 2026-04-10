@@ -13,18 +13,18 @@ class RegionWebController extends Controller
     public function index()
     {
         $regiones = Region::with('proyecto')
-            ->withCount('municipios')
+            ->withCount('emprendimientos')
             ->orderBy('nombre_region')
             ->get();
 
-        $proyectos = Proyecto::where('activo', true)->orderBy('nombre_proyecto')->get();
+        $proyectos = Proyecto::orderBy('nombre_proyecto')->get();
 
         return view('regiones.index', compact('regiones', 'proyectos'));
     }
 
     public function create()
     {
-        $proyectos = Proyecto::where('activo', true)->orderBy('nombre_proyecto')->get();
+        $proyectos = Proyecto::orderBy('nombre_proyecto')->get();
         return view('regiones.create', compact('proyectos'));
     }
 
@@ -50,7 +50,7 @@ class RegionWebController extends Controller
 
     public function show($id)
     {
-        $region = Region::with(['proyecto', 'municipios', 'tecnicos'])
+        $region = Region::with(['proyecto', 'tecnicos'])
             ->withCount('emprendimientos')
             ->findOrFail($id);
 
@@ -64,7 +64,7 @@ class RegionWebController extends Controller
     public function edit($id)
     {
         $region    = Region::findOrFail($id);
-        $proyectos = Proyecto::where('activo', true)->orderBy('nombre_proyecto')->get();
+        $proyectos = Proyecto::orderBy('nombre_proyecto')->get();
         return view('regiones.edit', compact('region', 'proyectos'));
     }
 
@@ -93,10 +93,10 @@ class RegionWebController extends Controller
 
     public function destroy($id)
     {
-        $region = Region::withCount('municipios')->findOrFail($id);
+        $region = Region::withCount('emprendimientos')->findOrFail($id);
 
-        if ($region->municipios_count > 0) {
-            return back()->with('error', 'No se puede eliminar la región porque tiene municipios asignados.');
+        if ($region->emprendimientos_count > 0) {
+            return back()->with('error', 'No se puede eliminar la región porque tiene emprendimientos asignados.');
         }
 
         $region->delete();
@@ -104,8 +104,6 @@ class RegionWebController extends Controller
         return redirect()->route('regiones.index')
             ->with('success', 'Región eliminada correctamente.');
     }
-
-    // ── Gestión de técnicos asignados ──────────────────────────────────────
 
     public function asignarTecnico(Request $request, $id)
     {
@@ -121,7 +119,6 @@ class RegionWebController extends Controller
             return back()->with('error', 'Solo se pueden asignar usuarios con rol Técnico.');
         }
 
-        // attach ignora duplicados gracias al unique en la migración
         $region->usuariosAsignados()->syncWithoutDetaching([$usuario->id_usuario]);
 
         return back()->with('success', "Técnico {$usuario->nombre} asignado a la región.");

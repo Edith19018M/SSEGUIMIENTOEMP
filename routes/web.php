@@ -17,6 +17,7 @@ use App\Http\Controllers\Web\ProyectoController;
 use App\Http\Controllers\Web\RegionWebController;
 use App\Http\Controllers\Web\SeguimientoEmpWebController;
 use App\Http\Controllers\Web\TerritorialWebController;
+use App\Http\Controllers\Web\PostulanteController;
 use App\Http\Controllers\Web\UsuarioWebController;
 use App\Models\Usuario;
 use Illuminate\Support\Facades\Route;
@@ -46,13 +47,11 @@ Route::post('/forgot-password', [UserController::class, 'sendResetLink'])->name(
 Route::get('/reset-password/{token}', [UserController::class, 'showResetPassword'])->name('password.reset');
 Route::post('/reset-password', [UserController::class, 'resetPassword'])->name('password.update');
 
-// ===== AUTOREGISTRO EMPRENDEDOR (público) =====
-Route::get('/registro-emprendedor', [EmprendedorWebController::class, 'registroPublico'])->name('emprendedor.registro');
-Route::post('/registro-emprendedor', [EmprendedorWebController::class, 'registroPublicoStore']);
-
-// ===== AUTOREGISTRO INCUBADO (público) =====
-Route::get('/registro-incubado', [IncubadoWebController::class, 'registroPublico'])->name('incubado.registro');
-Route::post('/registro-incubado', [IncubadoWebController::class, 'registroPublicoStore']);
+// ===== AUTOREGISTRO con flujo de postulación (público) =====
+Route::get('/registro-emprendedor', [PostulanteController::class, 'formEmprendedor'])->name('emprendedor.registro');
+Route::post('/registro-emprendedor', [PostulanteController::class, 'storeEmprendedor']);
+Route::get('/registro-incubado', [PostulanteController::class, 'formIncubado'])->name('incubado.registro');
+Route::post('/registro-incubado', [PostulanteController::class, 'storeIncubado']);
 
 // ===== PREINSCRIPCIÓN (público) =====
 Route::get('/preinscripciones/crear', [PreinscripcionController::class, 'create'])->name('preinscripcion.create');
@@ -63,7 +62,6 @@ Route::middleware(['web.auth', 'check.status'])->group(function () use ($ADMIN, 
 
     // ── Búsqueda AJAX para Select2 ────────────────────────────────────────
     Route::prefix('buscar')->name('buscar.')->group(function () {
-        Route::get('municipios',     [BuscadorController::class, 'municipios'])->name('municipios');
         Route::get('emprendimientos',[BuscadorController::class, 'emprendimientos'])->name('emprendimientos');
         Route::get('emprendedores',  [BuscadorController::class, 'emprendedores'])->name('emprendedores');
         Route::get('emprendedores-emprendimiento/{emprendimientoId}', [BuscadorController::class, 'emprendedoresPorEmprendimiento'])->name('emprendedores.porEmprendimiento');
@@ -98,7 +96,9 @@ Route::middleware(['web.auth', 'check.status'])->group(function () use ($ADMIN, 
 
     // ── Perfil Incubado ───────────────────────────────────────────────────
     Route::middleware($INCUBADO)->group(function () {
-        Route::get('/mi-incubacion', [IncubadoWebController::class, 'perfil'])->name('incubado.perfil');
+        Route::get('/mi-incubacion',        [IncubadoWebController::class, 'perfil'])->name('incubado.perfil');
+        Route::get('/mi-incubacion/editar', [IncubadoWebController::class, 'editarPerfil'])->name('incubado.editar');
+        Route::put('/mi-incubacion/editar', [IncubadoWebController::class, 'actualizarPerfil'])->name('incubado.actualizar');
     });
 
     // ── Promover Incubamiento → Emprendimiento colectivo (Coordinador o Admin) ──
@@ -148,8 +148,9 @@ Route::middleware(['web.auth', 'check.status'])->group(function () use ($ADMIN, 
     // ── Asesorías ─────────────────────────────────────────────────────────
     // Técnico+ puede crear y gestionar asesorías; la restricción por región se
     // aplica dentro de AsesoriaWebController::verificarAccesoTecnico().
-    Route::get('/asesorias/create', [AsesoriaWebController::class, 'create'])->middleware($TECNICO_UP);
-    Route::get('/asesorias',        [AsesoriaWebController::class, 'index'])->middleware($TECNICO_UP);
+    Route::get('/asesorias/create',   [AsesoriaWebController::class, 'create'])->middleware($TECNICO_UP);
+    Route::get('/asesorias/historial',[AsesoriaWebController::class, 'historialEmprendimientos'])->middleware($TECNICO_UP)->name('asesorias.historial');
+    Route::get('/asesorias',          [AsesoriaWebController::class, 'index'])->middleware($TECNICO_UP);
     Route::middleware($TECNICO_UP)->group(function () {
         Route::post('/asesorias',                          [AsesoriaWebController::class, 'store']);
         Route::get('/asesorias/{id}/edit',                 [AsesoriaWebController::class, 'edit']);
@@ -218,10 +219,6 @@ Route::middleware(['web.auth', 'check.status'])->group(function () use ($ADMIN, 
         Route::post('/roles',        [TerritorialWebController::class, 'storeRol']);
         Route::delete('/roles/{id}', [TerritorialWebController::class, 'destroyRol']);
 
-        Route::get('/municipios',         [TerritorialWebController::class, 'indexMunicipios']);
-        Route::post('/municipios',        [TerritorialWebController::class, 'storeMunicipio']);
-        Route::delete('/municipios/{id}', [TerritorialWebController::class, 'destroyMunicipio']);
-
         Route::get('/categorias/emprendimiento',         [CategoriaWebController::class, 'indexEmprendimiento']);
         Route::post('/categorias/emprendimiento',        [CategoriaWebController::class, 'storeEmprendimiento']);
         Route::put('/categorias/emprendimiento/{id}',    [CategoriaWebController::class, 'updateEmprendimiento']);
@@ -229,6 +226,38 @@ Route::middleware(['web.auth', 'check.status'])->group(function () use ($ADMIN, 
 
         // ── Proyectos (solo Admin) ──────────────────────────────────────────
         Route::resource('proyectos', ProyectoController::class)->middleware('role:Administrador');
+    });
+
+    // ── Incubaciones ──────────────────────────────────────────────────────
+    Route::middleware('no.incubado')->group(function () use ($TECNICO_UP) {
+        Route::get('/incubaciones/asesorias', [AsesoriaWebController::class, 'historialIncubaciones'])->middleware($TECNICO_UP)->name('incubaciones.asesorias');
+        Route::get('/incubaciones', [EmprendimientoWebController::class, 'indexIncubaciones'])->name('incubaciones.index');
+        Route::get('/incubaciones/create', [EmprendimientoWebController::class, 'createIncubacion'])->middleware($TECNICO_UP)->name('incubaciones.create');
+        Route::post('/incubaciones', [EmprendimientoWebController::class, 'storeIncubacion'])->middleware($TECNICO_UP)->name('incubaciones.store');
+    });
+
+    // ── Coordinadores (solo Admin) ────────────────────────────────────────
+    Route::middleware($ADMIN)->group(function () {
+        Route::get('/coordinadores', [UserController::class, 'indexCoordinadores'])->name('coordinadores.index');
+    });
+
+    // ── Postulaciones (Técnico+) ──────────────────────────────────────────
+    Route::middleware($TECNICO_UP)->group(function () {
+        Route::get('/postulaciones',               [PostulanteController::class, 'index'])->name('postulaciones.index');
+        Route::get('/postulaciones/{id}',          [PostulanteController::class, 'show'])->name('postulaciones.show');
+        Route::post('/postulaciones/{id}/aprobar', [PostulanteController::class, 'aprobar'])->name('postulaciones.aprobar');
+        Route::post('/postulaciones/{id}/rechazar',[PostulanteController::class, 'rechazar'])->name('postulaciones.rechazar');
+    });
+    Route::middleware($ADMIN)->group(function () {
+        Route::delete('/postulaciones/{id}',        [PostulanteController::class, 'destroy'])->name('postulaciones.destroy');
+        Route::get('/postulaciones-rechazadas',     [PostulanteController::class, 'indexRechazados'])->name('postulaciones.rechazados');
+        Route::delete('/rechazados/{id}',           [PostulanteController::class, 'destroyRechazado'])->name('rechazados.destroy');
+    });
+
+    // ── Técnicos e Incubados (Coordinador+) ──────────────────────────────
+    Route::middleware($COORD_UP)->group(function () {
+        Route::get('/tecnicos', [UserController::class, 'indexTecnicos'])->name('tecnicos.index');
+        Route::get('/incubados', [UserController::class, 'indexIncubados'])->name('incubados.index');
     });
 
     // ── Regiones (Coordinador+) ───────────────────────────────────────────

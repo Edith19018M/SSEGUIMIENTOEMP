@@ -80,7 +80,10 @@ class IncubadoWebController extends Controller
 
     public function perfil()
     {
-        $usuario = auth()->user()->load(['emprendimientoIncubacion.asesorias.compromisos']);
+        $usuario = auth()->user()->load([
+            'emprendimientoIncubacion.region.proyecto',
+            'emprendimientoIncubacion.asesorias.compromisos',
+        ]);
 
         // Compañeros del mismo incubamiento
         $companeros = collect();
@@ -90,7 +93,47 @@ class IncubadoWebController extends Controller
                 ->get();
         }
 
-        return view('incubados.perfil', compact('usuario', 'companeros'));
+        // Otras incubaciones del mismo proyecto
+        $otrasIncubaciones = collect();
+        $inc = $usuario->emprendimientoIncubacion;
+        if ($inc) {
+            $proyectoId = $inc->region?->proyecto?->id_proyecto;
+            if ($proyectoId) {
+                $otrasIncubaciones = Emprendimiento::with('region')
+                    ->where('es_idea', true)
+                    ->whereHas('region', fn($q) => $q->where('id_proyecto', $proyectoId))
+                    ->where('id_emprendimiento', '!=', $inc->id_emprendimiento)
+                    ->orderBy('nombre')
+                    ->get();
+            }
+        }
+
+        return view('incubados.perfil', compact('usuario', 'companeros', 'otrasIncubaciones'));
+    }
+
+    // ── Edición de perfil del Incubado ──────────────────────────────────
+
+    public function editarPerfil()
+    {
+        $usuario = auth()->user();
+        return view('incubados.editar-perfil', compact('usuario'));
+    }
+
+    public function actualizarPerfil(Request $request)
+    {
+        $usuario = auth()->user();
+
+        $validated = $request->validate([
+            'nombre'       => 'required|string|max:100',
+            'apellido'     => 'nullable|string|max:100',
+            'telefono'     => 'nullable|string|max:20',
+            'instituto'    => 'nullable|string|max:255',
+            'idea_negocio' => 'nullable|string|max:2000',
+        ]);
+
+        $usuario->update($validated);
+
+        return redirect()->route('incubado.perfil')->with('success', 'Perfil actualizado correctamente.');
     }
 
     // ── Formulario de confirmación de promoción colectiva ───────────────

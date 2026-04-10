@@ -36,25 +36,8 @@
                             @endif
                         </td>
                     </tr>
-                    <tr><th>Municipios</th><td>{{ $region->municipios->count() }}</td></tr>
                     <tr><th>Emprendimientos</th><td>{{ $region->emprendimientos_count }}</td></tr>
                 </table>
-            </div>
-        </div>
-
-        {{-- Municipios --}}
-        <div class="card">
-            <div class="card-header"><h3 class="card-title">Municipios</h3></div>
-            <div class="card-body p-0">
-                <ul class="list-group list-group-flush">
-                    @forelse($region->municipios as $mun)
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            {{ $mun->nombre_municipio }}
-                        </li>
-                    @empty
-                        <li class="list-group-item text-muted text-center">Sin municipios</li>
-                    @endforelse
-                </ul>
             </div>
         </div>
     </div>

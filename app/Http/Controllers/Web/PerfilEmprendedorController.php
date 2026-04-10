@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Emprendedor;
+use App\Models\Emprendimiento;
 use Illuminate\Http\Request;
 
 class PerfilEmprendedorController extends Controller
@@ -16,10 +17,29 @@ class PerfilEmprendedorController extends Controller
             return view('perfil.sin-vinculo');
         }
 
-        $emprendedor = Emprendedor::with('emprendimiento')->findOrFail($emprendedorId);
+        $emprendedor = Emprendedor::with([
+            'emprendimiento.region.proyecto',
+            'emprendimiento.emprendedores',
+        ])->findOrFail($emprendedorId);
+
         $usuario = auth()->user();
 
-        return view('perfil.index', compact('emprendedor', 'usuario'));
+        // Otros emprendimientos del mismo proyecto
+        $otrosEmprendimientos = collect();
+        $emp = $emprendedor->emprendimiento;
+        if ($emp) {
+            $proyectoId = $emp->region?->proyecto?->id_proyecto;
+            if ($proyectoId) {
+                $otrosEmprendimientos = Emprendimiento::with('region')
+                    ->where('es_idea', false)
+                    ->whereHas('region', fn($q) => $q->where('id_proyecto', $proyectoId))
+                    ->where('id_emprendimiento', '!=', $emp->id_emprendimiento)
+                    ->orderBy('nombre')
+                    ->get();
+            }
+        }
+
+        return view('perfil.index', compact('emprendedor', 'usuario', 'otrosEmprendimientos'));
     }
 
     public function edit()

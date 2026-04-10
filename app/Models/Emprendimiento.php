@@ -17,7 +17,6 @@ class Emprendimiento extends Model
     protected $fillable = [
         'nombre',
         'categoria_id',
-        'municipio_id',
         'region_id',
         'estado_proceso',
         'direccion',
@@ -55,11 +54,6 @@ class Emprendimiento extends Model
     public function categoria(): BelongsTo
     {
         return $this->belongsTo(CategoriaEmprendimiento::class, 'categoria_id', 'id_categoria');
-    }
-
-    public function municipio(): BelongsTo
-    {
-        return $this->belongsTo(Municipio::class, 'municipio_id', 'id_municipio');
     }
 
     public function region(): BelongsTo

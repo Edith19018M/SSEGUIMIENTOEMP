@@ -41,7 +41,6 @@
                         <th>Correo</th>
                         <th>Rol</th>
                         <th>Región</th>
-                        <th>Municipio</th>
                         <th class="text-right">Acciones</th>
                     </tr>
                 </thead>
@@ -68,7 +67,6 @@
                                 <span class="badge" style="background-color: #2CA6A4; color:white;">{{ $u->rol->nombre_rol ?? '—' }}</span>
                             </td>
                             <td>{{ $u->region->nombre_region ?? '—' }}</td>
-                            <td>{{ $u->municipio->nombre_municipio ?? '—' }}</td>
                             <td class="text-right">
                                 <a href="/usuarios/{{ $u->id_usuario }}" class="btn btn-sm btn-outline-info" title="Ver"><i class="fas fa-eye"></i></a>
                                 <a href="/usuarios/{{ $u->id_usuario }}/edit" class="btn btn-sm btn-outline-warning" title="Editar"><i class="fas fa-edit"></i></a>

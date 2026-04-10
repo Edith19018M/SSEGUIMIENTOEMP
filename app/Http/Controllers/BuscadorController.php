@@ -5,42 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\CompromisoAsesoria;
 use App\Models\Emprendimiento;
 use App\Models\Emprendedor;
-use App\Models\Municipio;
 use App\Models\SeguimientoEmprendimiento;
 use Illuminate\Http\Request;
 
 class BuscadorController extends Controller
 {
     private const PER_PAGE = 20;
-
-    /**
-     * Busca municipios para Select2 AJAX.
-     * GET /buscar/municipios?q=xxx&page=1
-     */
-    public function municipios(Request $request)
-    {
-        $q     = trim($request->input('q', ''));
-        $page  = max(1, (int) $request->input('page', 1));
-        $limit = self::PER_PAGE;
-        $offset = ($page - 1) * $limit;
-
-        $query = Municipio::with('region')->select('id_municipio', 'nombre_municipio', 'id_region');
-
-        if ($q !== '') {
-            $query->where('nombre_municipio', 'like', "%{$q}%");
-        }
-
-        $total   = $query->count();
-        $records = $query->orderBy('nombre_municipio')->skip($offset)->take($limit)->get();
-
-        return response()->json([
-            'items' => $records->map(fn ($m) => [
-                'id'   => $m->id_municipio,
-                'text' => $m->nombre_municipio . ($m->region ? ' (' . $m->region->nombre_region . ')' : ''),
-            ]),
-            'more' => ($offset + $limit) < $total,
-        ]);
-    }
 
     /**
      * Busca emprendimientos para Select2 AJAX.

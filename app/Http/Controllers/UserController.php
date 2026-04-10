@@ -17,7 +17,7 @@ class UserController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Usuario::with('rol', 'region', 'municipio');
+        $query = Usuario::with('rol', 'region');
 
         if ($request->filled('busqueda')) {
             $query->where(function ($q) use ($request) {
@@ -46,7 +46,7 @@ class UserController extends Controller
             return redirect('/login')->with('error', 'Debe iniciar sesión para continuar.');
         }
 
-        $usuario->load(['rol', 'region', 'municipio']);
+        $usuario->load(['rol', 'region']);
 
         return view('usuarios.show', compact('usuario'));
     }
@@ -56,7 +56,7 @@ class UserController extends Controller
      */
     public function show(Usuario $usuario)
     {
-        $usuario->load(['rol', 'region', 'municipio']);
+        $usuario->load(['rol', 'region']);
         return view('usuarios.show', compact('usuario'));
     }
 
@@ -239,7 +239,7 @@ class UserController extends Controller
      */
     public function edit(Usuario $usuario)
     {
-        $usuario->load('municipio.region', 'emprendedor');
+        $usuario->load('region', 'emprendedor');
         $roles    = Rol::all();
         $regiones = \App\Models\Region::orderBy('nombre_region')->get();
         return view('usuarios.edit', compact('usuario', 'roles', 'regiones'));
@@ -327,6 +327,63 @@ class UserController extends Controller
 
         return redirect("/usuarios/{$usuario->id_usuario}")
             ->with('success', "Contraseña de {$usuario->nombre} actualizada correctamente.");
+    }
+
+    /**
+     * Lista de coordinadores (solo Admin)
+     */
+    public function indexCoordinadores(Request $request)
+    {
+        $query = Usuario::with('rol', 'region')
+            ->whereHas('rol', fn($q) => $q->where('nombre_rol', Usuario::ROLE_COORDINADOR));
+
+        if ($request->filled('busqueda')) {
+            $query->where(function ($q) use ($request) {
+                $q->where('nombre', 'like', '%' . $request->busqueda . '%')
+                  ->orWhere('correo', 'like', '%' . $request->busqueda . '%');
+            });
+        }
+
+        $coordinadores = $query->latest()->paginate(15)->withQueryString();
+        return view('coordinadores.index', compact('coordinadores'));
+    }
+
+    /**
+     * Lista de técnicos (Coordinador+)
+     */
+    public function indexTecnicos(Request $request)
+    {
+        $query = Usuario::with('rol', 'region', 'regiones')
+            ->whereHas('rol', fn($q) => $q->where('nombre_rol', Usuario::ROLE_TECNICO));
+
+        if ($request->filled('busqueda')) {
+            $query->where(function ($q) use ($request) {
+                $q->where('nombre', 'like', '%' . $request->busqueda . '%')
+                  ->orWhere('correo', 'like', '%' . $request->busqueda . '%');
+            });
+        }
+
+        $tecnicos = $query->latest()->paginate(15)->withQueryString();
+        return view('tecnicos.index', compact('tecnicos'));
+    }
+
+    /**
+     * Lista de incubados (Coordinador+)
+     */
+    public function indexIncubados(Request $request)
+    {
+        $query = Usuario::with('rol', 'region', 'emprendimientoIncubacion.region')
+            ->whereHas('rol', fn($q) => $q->where('nombre_rol', Usuario::ROLE_INCUBADO));
+
+        if ($request->filled('busqueda')) {
+            $query->where(function ($q) use ($request) {
+                $q->where('nombre', 'like', '%' . $request->busqueda . '%')
+                  ->orWhere('correo', 'like', '%' . $request->busqueda . '%');
+            });
+        }
+
+        $incubados = $query->latest()->paginate(15)->withQueryString();
+        return view('incubados.index', compact('incubados'));
     }
 
     /**

@@ -51,11 +51,11 @@
                         <option value=""></option>
                         @php
                             $selId = old('id_emprendimiento') ?? ($emprendimientoPreseleccionado ?? null);
-                            $selEmp = $selId ? \App\Models\Emprendimiento::with('municipio')->find($selId) : null;
+                            $selEmp = $selId ? \App\Models\Emprendimiento::with('region')->find($selId) : null;
                         @endphp
                         @if($selEmp)
                             <option value="{{ $selEmp->id_emprendimiento }}" selected>
-                                {{ $selEmp->nombre }}{{ $selEmp->municipio ? ' — ' . $selEmp->municipio->nombre_municipio : '' }}
+                                {{ $selEmp->nombre }}{{ $selEmp->region ? ' — ' . $selEmp->region->nombre_region : '' }}
                             </option>
                         @endif
                     </select>

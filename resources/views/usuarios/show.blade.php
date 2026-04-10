@@ -72,10 +72,6 @@
                         <strong>Región</strong>
                         <p>{{ $usuario->region->nombre_region ?? '—' }}</p>
                     </div>
-                    <div class="col-md-6">
-                        <strong>Municipio</strong>
-                        <p>{{ $usuario->municipio->nombre_municipio ?? '—' }}</p>
-                    </div>
                 </div>
 
                 @if($usuario->biografia)

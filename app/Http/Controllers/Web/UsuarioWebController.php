@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Models\Municipio;
 use App\Models\Region;
 use App\Models\Rol;
 use App\Models\Usuario;
@@ -40,26 +39,39 @@ class UsuarioWebController extends Controller
                 },
             ],
             'region_id'      => 'nullable|exists:regiones,id_region',
-            'municipio_id'   => 'nullable|exists:municipios,id_municipio',
+            'region_ids'     => 'nullable|array',
+            'region_ids.*'   => 'exists:regiones,id_region',
             'emprendedor_id' => 'nullable|exists:emprendedores,id_emprendedor',
         ]);
 
-        Usuario::create([
+        $rol       = Rol::find($request->rol_id);
+        $esTecnico = $rol && $rol->nombre_rol === Usuario::ROLE_TECNICO;
+
+        // Para técnicos, tomar la primera región seleccionada como region_id principal
+        $regionId = $request->region_id;
+        if ($esTecnico && !empty($request->region_ids)) {
+            $regionId = $request->region_ids[0];
+        }
+
+        $usuario = Usuario::create([
             'nombre'         => $request->nombre,
             'correo'         => $request->correo,
             'contraseña'     => Hash::make($request->contraseña),
             'rol_id'         => $request->rol_id,
-            'region_id'      => $request->region_id,
-            'municipio_id'   => $request->municipio_id,
+            'region_id'      => $regionId,
             'emprendedor_id' => $request->emprendedor_id,
         ]);
+
+        if ($esTecnico && !empty($request->region_ids)) {
+            $usuario->regiones()->sync($request->region_ids);
+        }
 
         return redirect('/usuarios')->with('success', 'Usuario creado exitosamente.');
     }
 
     public function edit($id)
     {
-        $usuario  = Usuario::with('municipio.region', 'emprendedor')->findOrFail($id);
+        $usuario  = Usuario::with(['region', 'emprendedor', 'regiones'])->findOrFail($id);
         $roles    = Rol::all();
         $regiones = Region::orderBy('nombre_region')->get();
         return view('usuarios.edit', compact('usuario', 'roles', 'regiones'));
@@ -74,11 +86,23 @@ class UsuarioWebController extends Controller
             'correo'         => 'required|email|unique:usuarios,correo,' . $id . ',id_usuario',
             'rol_id'         => 'required|exists:roles,id_rol',
             'region_id'      => 'nullable|exists:regiones,id_region',
-            'municipio_id'   => 'nullable|exists:municipios,id_municipio',
+            'region_ids'     => 'nullable|array',
+            'region_ids.*'   => 'exists:regiones,id_region',
             'emprendedor_id' => 'nullable|exists:emprendedores,id_emprendedor',
         ]);
 
-        $data = $request->only(['nombre', 'correo', 'rol_id', 'region_id', 'municipio_id', 'emprendedor_id']);
+        $rol       = Rol::find($request->rol_id);
+        $esTecnico = $rol && $rol->nombre_rol === Usuario::ROLE_TECNICO;
+
+        $regionId = $request->region_id;
+        if ($esTecnico && !empty($request->region_ids)) {
+            $regionId = $request->region_ids[0];
+        }
+
+        $data = array_merge(
+            $request->only(['nombre', 'correo', 'rol_id', 'emprendedor_id']),
+            ['region_id' => $regionId]
+        );
 
         if ($request->filled('contraseña')) {
             $request->validate(['contraseña' => 'min:6|confirmed']);
@@ -86,6 +110,11 @@ class UsuarioWebController extends Controller
         }
 
         $usuario->update($data);
+
+        if ($esTecnico) {
+            $usuario->regiones()->sync($request->region_ids ?? []);
+        }
+
         return redirect('/usuarios')->with('success', 'Usuario actualizado.');
     }
 

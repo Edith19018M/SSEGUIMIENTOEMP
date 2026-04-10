@@ -11,7 +11,6 @@ use App\Models\Asesoria;
 use App\Models\Proyecto;
 use App\Models\Region;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -31,16 +30,11 @@ class DashboardController extends Controller
             'asesorias'          => Asesoria::count(),
         ];
 
-        // Una sola query con subconsulta agregada: sin N+1.
         $proyectos = Proyecto::where('activo', true)
-            ->withCount(['regionales as emprendimientos_count' => function ($q) {
-                $q->join('municipios', 'municipios.id_region', '=', 'regiones.id_region')
-                  ->join('emprendimientos', 'emprendimientos.municipio_id', '=', 'municipios.id_municipio')
-                  ->select(DB::raw('COUNT(emprendimientos.id_emprendimiento)'));
-            }])
+            ->withCount(['emprendimientos as emprendimientos_count'])
             ->get();
 
-        $emprendimientos = Emprendimiento::with('categoria', 'municipio')
+        $emprendimientos = Emprendimiento::with('categoria', 'region')
             ->latest()
             ->take(5)
             ->get();
@@ -62,19 +56,18 @@ class DashboardController extends Controller
             ->get();
 
         // Últimos 5 emprendimientos de sus regiones
-        $emprendimientos = Emprendimiento::with('categoria', 'municipio')
-            ->whereHas('municipio', fn($q) => $q->whereIn('id_region', $regionIds))
+        $emprendimientos = Emprendimiento::with('categoria', 'region')
+            ->whereIn('region_id', $regionIds)
             ->latest()
             ->take(5)
             ->get();
 
         $stats = [
-            'emprendimientos'  => Emprendimiento::whereHas('municipio', fn($q) =>
-                $q->whereIn('id_region', $regionIds))->count(),
-            'seguimientos_emp' => SeguimientoEmprendimiento::whereHas('emprendimiento.municipio', fn($q) =>
-                $q->whereIn('id_region', $regionIds))->count(),
-            'asesorias'        => Asesoria::whereHas('emprendimiento.municipio', fn($q) =>
-                $q->whereIn('id_region', $regionIds))->count(),
+            'emprendimientos'  => Emprendimiento::whereIn('region_id', $regionIds)->count(),
+            'seguimientos_emp' => SeguimientoEmprendimiento::whereHas('emprendimiento',
+                fn($q) => $q->whereIn('region_id', $regionIds))->count(),
+            'asesorias'        => Asesoria::whereHas('emprendimiento',
+                fn($q) => $q->whereIn('region_id', $regionIds))->count(),
         ];
 
         return view('dashboard', compact('regiones', 'emprendimientos', 'stats', 'usuario'));

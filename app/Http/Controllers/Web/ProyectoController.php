@@ -55,7 +55,6 @@ class ProyectoController extends Controller
 
         $regiones = Region::where('id_proyecto', $proyecto->id_proyecto)
             ->withCount([
-                'municipios',
                 'tecnicos',
                 'emprendimientos as emprendimientos_reales' => fn($q) => $q->where('es_idea', false),
                 'emprendimientos as incubamientos'          => fn($q) => $q->where('es_idea', true),
@@ -63,8 +62,8 @@ class ProyectoController extends Controller
             ->orderBy('nombre_region')
             ->get();
 
-        $emprendimientos = $proyecto->getEmprendimientos()
-            ->with(['municipio.region', 'emprendedores'])
+        $emprendimientos = $proyecto->emprendimientos()
+            ->with(['region', 'emprendedores'])
             ->get();
 
         return view('proyectos.show', compact('proyecto', 'regiones', 'emprendimientos'));

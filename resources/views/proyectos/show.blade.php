@@ -71,7 +71,6 @@
                         <thead class="thead-light">
                             <tr>
                                 <th>Región</th>
-                                <th>Municipios</th>
                                 <th>Técnicos</th>
                                 <th>Emprendimientos</th>
                                 <th>Incubamientos</th>
@@ -82,7 +81,6 @@
                             @foreach($regiones as $region)
                             <tr>
                                 <td>{{ $region->nombre_region }}</td>
-                                <td>{{ $region->municipios_count }}</td>
                                 <td>{{ $region->tecnicos_count }}</td>
                                 <td>
                                     <span class="badge badge-info">{{ $region->emprendimientos_reales }}</span>

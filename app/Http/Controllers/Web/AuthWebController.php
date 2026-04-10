@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\Postulante;
+use App\Models\Rechazado;
 use App\Models\Usuario;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -28,10 +30,40 @@ class AuthWebController extends Controller
         // withTrashed para detectar cuentas eliminadas y dar mensaje específico
         $usuario = Usuario::withTrashed()
             ->where('correo', $request->correo)
-            ->with('rol', 'region', 'municipio')
+            ->with('rol', 'region')
             ->first();
 
-        if (!$usuario || !Hash::check($request->contraseña, $usuario->contraseña)) {
+        if (!$usuario) {
+            // Verificar si es un postulante en espera
+            $postulante = Postulante::where('correo_acceso', $request->correo)->first();
+            if ($postulante && Hash::check($request->contraseña, $postulante->contrasena)) {
+                return back()
+                    ->withErrors(['cuenta' => 'Tu postulación está en espera de aprobación. Serás notificado cuando sea procesada.'])
+                    ->withInput(['correo' => $request->correo]);
+            }
+
+            // Verificar si fue rechazado
+            $rechazado = Rechazado::with(['region', 'rechazadoPor'])->where('correo_acceso', $request->correo)->first();
+            if ($rechazado) {
+                $tecnico = $rechazado->region
+                    ? Usuario::whereHas('rol', fn($q) => $q->where('nombre_rol', Usuario::ROLE_TECNICO))
+                        ->where(function ($q) use ($rechazado) {
+                            $q->where('region_id', $rechazado->region_id)
+                              ->orWhereHas('regiones', fn($r) => $r->where('regiones.id_region', $rechazado->region_id));
+                        })->first()
+                    : null;
+                $contacto = $tecnico ? ' Contacte a su técnico: ' . $tecnico->nombre . ' (' . $tecnico->correo . ').' : '';
+                return back()
+                    ->withErrors(['cuenta' => 'Su postulación fue rechazada.' . $contacto])
+                    ->withInput(['correo' => $request->correo]);
+            }
+
+            return back()
+                ->withErrors(['correo' => 'Credenciales inválidas.'])
+                ->withInput(['correo' => $request->correo]);
+        }
+
+        if (!Hash::check($request->contraseña, $usuario->contraseña)) {
             return back()
                 ->withErrors(['correo' => 'Credenciales inválidas.'])
                 ->withInput(['correo' => $request->correo]);

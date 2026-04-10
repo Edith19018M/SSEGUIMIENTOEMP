@@ -22,7 +22,14 @@
       "Bash(netstat -ano)",
       "Bash(findstr \":3306\")",
       "Bash(sc query:*)",
-      "Bash(tasklist /FI \"IMAGENAME eq mysqld.exe\")"
+      "Bash(tasklist /FI \"IMAGENAME eq mysqld.exe\")",
+      "Bash(php artisan tinker --execute=\":*)",
+      "Bash(php -l app/Http/Controllers/Web/IncubadoWebController.php)",
+      "Bash(php -l routes/web.php)",
+      "Bash(xargs grep:*)",
+      "Bash(php -r \"require ''''vendor/autoload.php''''; echo ''''OK'''';\")",
+      "Bash(find '/c/Users/HP/Downloads/semi saas seguimiento/SSEGUIMIENTOEMP/resources/views' -name perfil* -o -name mi-perfil* -o -name dashboard*)",
+      "Bash(xargs cat:*)"
     ]
   }
 }

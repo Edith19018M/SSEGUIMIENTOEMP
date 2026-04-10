@@ -27,8 +27,8 @@
                     <dt class="col-sm-5">Categoría</dt>
                     <dd class="col-sm-7">{{ $emprendimiento->categoria->nombre_categoria ?? '—' }}</dd>
 
-                    <dt class="col-sm-5">Municipio</dt>
-                    <dd class="col-sm-7">{{ $emprendimiento->municipio->nombre_municipio ?? '—' }}</dd>
+                    <dt class="col-sm-5">Región</dt>
+                    <dd class="col-sm-7">{{ $emprendimiento->region->nombre_region ?? '—' }}</dd>
 
                     <dt class="col-sm-5">Estado</dt>
                     <dd class="col-sm-7">

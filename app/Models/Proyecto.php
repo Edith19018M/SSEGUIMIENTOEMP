@@ -19,22 +19,9 @@ class Proyecto extends Model
         'informacion_general' => 'array'
     ];
 
-    // Relaciones
     public function regionales()
     {
         return $this->hasMany(Region::class, 'id_proyecto');
-    }
-
-    public function municipios()
-    {
-        return $this->hasManyThrough(
-            Municipio::class,
-            Region::class,
-            'id_proyecto',
-            'id_region',
-            'id_proyecto',
-            'id_region'
-        );
     }
 
     public function usuarios()
@@ -42,17 +29,15 @@ class Proyecto extends Model
         return $this->hasManyThrough(Usuario::class, Region::class, 'id_proyecto', 'id_region');
     }
 
-    /**
-     * Devuelve un QueryBuilder (no una Relation Eloquent) con los emprendimientos
-     * del proyecto filtrados por sus municipios.
-     *
-     * NOTA: no puede usarse con ->with('emprendimientos') ni eager loading.
-     * Para eso, usar hasManyThrough cuando la estructura de BD lo permita.
-     */
-    public function getEmprendimientos(): \Illuminate\Database\Eloquent\Builder
+    public function emprendimientos()
     {
-        $municipioIds = $this->municipios()->pluck('id_municipio');
-
-        return Emprendimiento::whereIn('municipio_id', $municipioIds);
+        return $this->hasManyThrough(
+            Emprendimiento::class,
+            Region::class,
+            'id_proyecto',
+            'region_id',
+            'id_proyecto',
+            'id_region'
+        );
     }
 }

@@ -1,13 +1,12 @@
 
-ErrorException
-resources\views\usuarios\edit.blade.php:65
+Illuminate\Database\QueryException
+vendor\laravel\framework\src\Illuminate\Database\Connection.php:838
 
-Undefined variable $regiones
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'emprendimientos.municipio_id' in 'on clause' (Connection: mysql, Host: 127.0.0.1, Port: 3306, Database: bd_prueba_eliminable, SQL: select `proyectos`.*, (select COUNT(emprendimientos.id_emprendimiento) from `regiones` inner join `municipios` on `municipios`.`id_region` = `regiones`.`id_region` inner join `emprendimientos` on `emprendimientos`.`municipio_id` = `municipios`.`id_municipio` where `proyectos`.`id_proyecto` = `regiones`.`id_proyecto`) as `emprendimientos_count` from `proyectos` where `activo` = 1)
 LARAVEL 12.55.1
 PHP 8.2.12
 UNHANDLED
-CODE 0
+CODE 42S22
 500
 GET
-http://127.0.0.1:8001/usuarios/3/edit
-Exception trace
+http://127.0.0.1:8001/dashboard 

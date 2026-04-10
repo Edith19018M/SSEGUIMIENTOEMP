@@ -159,7 +159,7 @@
                             @foreach($emprendimientos as $e)
                             <tr>
                                 <td><a href="/emprendimientos/{{ $e->id_emprendimiento }}">{{ $e->nombre }}</a></td>
-                                <td>{{ $e->municipio->nombre_municipio ?? '—' }}</td>
+                                <td>{{ $e->region->nombre_region ?? '—' }}</td>
                                 <td>
                                     <span class="badge badge-{{ $e->estado_proceso === 'activo' ? 'success' : 'warning' }}">
                                         {{ ucfirst($e->estado_proceso) }}

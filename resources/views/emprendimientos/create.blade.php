@@ -59,26 +59,6 @@
                     </div>
                 </div>
                 {{-- Municipio: opcional, para ubicación más específica --}}
-                <div class="col-md-4">
-                    <div class="form-group">
-                        <label>Municipio <small class="text-muted">(opcional)</small></label>
-                        <select name="municipio_id"
-                                class="form-control @error('municipio_id') is-invalid @enderror"
-                                data-search-url="{{ route('buscar.municipios') }}"
-                                data-placeholder="— Buscar municipio —">
-                            <option value=""></option>
-                            @if(old('municipio_id'))
-                                @php $selMun = \App\Models\Municipio::with('region')->find(old('municipio_id')) @endphp
-                                @if($selMun)
-                                    <option value="{{ $selMun->id_municipio }}" selected>
-                                        {{ $selMun->nombre_municipio }}{{ $selMun->region ? ' (' . $selMun->region->nombre_region . ')' : '' }}
-                                    </option>
-                                @endif
-                            @endif
-                        </select>
-                        @error('municipio_id')<span class="invalid-feedback">{{ $message }}</span>@enderror
-                    </div>
-                </div>
                 <div class="col-md-2">
                     <div class="form-group">
                         <label>Estado</label>

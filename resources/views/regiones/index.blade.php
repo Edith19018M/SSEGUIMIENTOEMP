@@ -26,7 +26,7 @@
                                 <th>#</th>
                                 <th>Nombre</th>
                                 <th>Proyecto</th>
-                                <th>Municipios</th>
+                                <th>Emprendimientos</th>
                                 <th class="text-right">Acciones</th>
                             </tr>
                         </thead>
@@ -42,7 +42,7 @@
                                         <span class="badge badge-secondary">Sin proyecto</span>
                                     @endif
                                 </td>
-                                <td>{{ $region->municipios_count }}</td>
+                                <td>{{ $region->emprendimientos_count }}</td>
                                 <td class="text-right">
                                     <a href="{{ route('regiones.show', $region->id_region) }}" class="btn btn-xs btn-info" title="Ver">
                                         <i class="fas fa-eye"></i>

@@ -64,7 +64,8 @@
                         @error('rol_id')<span class="invalid-feedback">{{ $message }}</span>@enderror
                     </div>
                 </div>
-                <div class="col-md-4">
+                {{-- Región: select simple para no-técnicos --}}
+                <div class="col-md-4" id="bloque-region-simple">
                     <div class="form-group">
                         <label>Región</label>
                         <select name="region_id" class="form-control">
@@ -77,24 +78,23 @@
                         </select>
                     </div>
                 </div>
-                <div class="col-md-4">
+                {{-- Regiones múltiples para técnicos --}}
+                <div class="col-md-8" id="bloque-regiones-tecnico" style="display:none;">
                     <div class="form-group">
-                        <label>Municipio</label>
-                        <select name="municipio_id"
-                                class="form-control"
-                                data-search-url="{{ route('buscar.municipios') }}"
-                                data-placeholder="— Sin municipio —"
-                                data-allow-clear="true">
-                            <option value=""></option>
-                            @if(old('municipio_id'))
-                                @php $selMun = \App\Models\Municipio::with('region')->find(old('municipio_id')) @endphp
-                                @if($selMun)
-                                    <option value="{{ $selMun->id_municipio }}" selected>
-                                        {{ $selMun->nombre_municipio }}{{ $selMun->region ? ' (' . $selMun->region->nombre_region . ')' : '' }}
-                                    </option>
-                                @endif
-                            @endif
-                        </select>
+                        <label>Regiones asignadas <span class="text-danger">*</span></label>
+                        <div class="border rounded p-2" style="max-height:150px;overflow-y:auto;">
+                            @foreach($regiones as $r)
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox"
+                                       name="region_ids[]" value="{{ $r->id_region }}"
+                                       id="reg_c_{{ $r->id_region }}"
+                                       {{ in_array($r->id_region, old('region_ids', [])) ? 'checked' : '' }}>
+                                <label class="form-check-label" for="reg_c_{{ $r->id_region }}">
+                                    {{ $r->nombre_region }}
+                                </label>
+                            </div>
+                            @endforeach
+                        </div>
                     </div>
                 </div>
             </div>
@@ -135,16 +135,21 @@
 @push('scripts')
 <script>
 (function () {
-    const rolSelect = document.querySelector('select[name="rol_id"]');
-    const seccion = document.getElementById('seccion-emprendedor');
+    const rolSelect   = document.querySelector('select[name="rol_id"]');
+    const secEmp      = document.getElementById('seccion-emprendedor');
+    const bloqSimple  = document.getElementById('bloque-region-simple');
+    const bloqTecnico = document.getElementById('bloque-regiones-tecnico');
 
-    function toggleEmprendedor() {
-        const selected = rolSelect.options[rolSelect.selectedIndex];
-        seccion.style.display = selected.text === 'Emprendedor' ? 'flex' : 'none';
+    function togglePorRol() {
+        const text = rolSelect.options[rolSelect.selectedIndex]?.text ?? '';
+        const esTecnico = text === 'Técnico';
+        secEmp.style.display      = text === 'Emprendedor' ? 'flex' : 'none';
+        bloqSimple.style.display  = esTecnico ? 'none' : '';
+        bloqTecnico.style.display = esTecnico ? '' : 'none';
     }
 
-    rolSelect.addEventListener('change', toggleEmprendedor);
-    toggleEmprendedor();
+    rolSelect.addEventListener('change', togglePorRol);
+    togglePorRol();
 })();
 </script>
 @endpush

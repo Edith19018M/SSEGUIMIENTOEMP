@@ -689,16 +689,36 @@
                     </li>
                     @endif
 
-                    <li class="nav-item has-treeview {{ request()->is('emprendimientos*') || request()->is('emprendedores*') || request()->is('seguimientos-emprendimiento*') || request()->is('asesorias*') || request()->is('preinscripciones*') ? 'menu-open' : '' }}">
-                        <a href="#" class="nav-link {{ request()->is('emprendimientos*') || request()->is('emprendedores*') || request()->is('seguimientos-emprendimiento*') || request()->is('asesorias*') || request()->is('preinscripciones*') ? 'active' : '' }}">
+                    {{-- Emprendimientos --}}
+                    @php $empOpen = request()->is('emprendimientos*') || request()->is('emprendedores*') || request()->is('asesorias*') || request()->is('seguimientos-emprendimiento*'); @endphp
+                    <li class="nav-item has-treeview {{ $empOpen ? 'menu-open' : '' }}">
+                        <a href="#" class="nav-link {{ $empOpen ? 'active' : '' }}">
                             <i class="nav-icon fas fa-rocket"></i>
                             <p>Emprendimientos <i class="right fas fa-angle-left"></i></p>
                         </a>
                         <ul class="nav nav-treeview">
                             <li class="nav-item">
-                                <a href="/emprendimientos" class="nav-link {{ request()->is('emprendimientos') ? 'active' : '' }}">
+                                <a href="/emprendimientos" class="nav-link {{ request()->is('emprendimientos') || (request()->is('emprendimientos/*') && !request()->is('emprendimientos/create')) ? 'active' : '' }}">
                                     <i class="far fa-circle nav-icon"></i>
-                                    <p>Listar</p>
+                                    <p>Listar Emprendimientos</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="/emprendedores" class="nav-link {{ request()->is('emprendedores*') ? 'active' : '' }}">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>Emprendedores</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="/asesorias" class="nav-link {{ request()->is('asesorias') ? 'active' : '' }}">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>Asesorías</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ route('asesorias.historial') }}" class="nav-link {{ request()->is('asesorias/historial') ? 'active' : '' }}">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>Historial Asesoría</p>
                                 </a>
                             </li>
                             @if($authUser->esAdmin() || $authUser->esCoordinador() || $authUser->esTecnico())
@@ -709,48 +729,132 @@
                                 </a>
                             </li>
                             @endif
+                        </ul>
+                    </li>
+
+                    {{-- Incubaciones --}}
+                    @php $incOpen = request()->is('incubaciones*') || request()->is('incubados*'); @endphp
+                    <li class="nav-item has-treeview {{ $incOpen ? 'menu-open' : '' }}">
+                        <a href="#" class="nav-link {{ $incOpen ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-lightbulb"></i>
+                            <p>Incubaciones <i class="right fas fa-angle-left"></i></p>
+                        </a>
+                        <ul class="nav nav-treeview">
                             <li class="nav-item">
-                                <a href="/emprendedores" class="nav-link {{ request()->is('emprendedores*') ? 'active' : '' }}">
+                                <a href="/incubaciones" class="nav-link {{ request()->routeIs('incubaciones.index') ? 'active' : '' }}">
                                     <i class="far fa-circle nav-icon"></i>
-                                    <p>Emprendedores</p>
+                                    <p>Listar</p>
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a href="/seguimientos-emprendimiento" class="nav-link {{ request()->is('seguimientos-emprendimiento*') ? 'active' : '' }}">
+                                <a href="/incubados" class="nav-link {{ request()->is('incubados') ? 'active' : '' }}">
                                     <i class="far fa-circle nav-icon"></i>
-                                    <p>Seguimientos</p>
+                                    <p>Incubados</p>
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a href="/asesorias/formulario" class="nav-link {{ request()->is('asesorias/formulario') ? 'active' : '' }}">
-                                    <i class="far fa-file-alt nav-icon"></i>
-                                    <p>Registrar Asesoría</p>
-                                </a>
-                            </li>
-                            @if($authUser->esAdmin() || $authUser->esCoordinador())
-                            <li class="nav-item">
-                                <a href="/asesorias" class="nav-link {{ request()->is('asesorias') && !request()->is('asesorias/formulario') ? 'active' : '' }}">
+                                <a href="/asesorias" class="nav-link {{ request()->is('asesorias') ? 'active' : '' }}">
                                     <i class="far fa-circle nav-icon"></i>
-                                    <p>Ver Asesorías</p>
+                                    <p>Asesoría</p>
                                 </a>
                             </li>
-                            @endif
-                            {{-- Preinscripciones: Técnico+ --}}
+                            <li class="nav-item">
+                                <a href="{{ route('incubaciones.asesorias') }}" class="nav-link {{ request()->routeIs('incubaciones.asesorias') ? 'active' : '' }}">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>Historial Asesoría</p>
+                                </a>
+                            </li>
                             @if($authUser->esAdmin() || $authUser->esCoordinador() || $authUser->esTecnico())
                             <li class="nav-item">
-                                <a href="/preinscripciones" class="nav-link {{ request()->is('preinscripciones*') ? 'active' : '' }}">
-                                    <i class="far fa-clipboard nav-icon"></i>
-                                    <p>Preinscripciones</p>
+                                <a href="/incubaciones/create" class="nav-link {{ request()->routeIs('incubaciones.create') ? 'active' : '' }}">
+                                    <i class="far fa-plus-square nav-icon"></i>
+                                    <p>Nuevo</p>
                                 </a>
                             </li>
                             @endif
                         </ul>
                     </li>
+
+                    {{-- Postulaciones (Técnico+) --}}
+                    @php $postOpen = request()->is('postulaciones*') || request()->is('rechazados*'); @endphp
+                    <li class="nav-item has-treeview {{ $postOpen ? 'menu-open' : '' }}">
+                        <a href="#" class="nav-link {{ $postOpen ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-user-clock"></i>
+                            <p>Postulaciones <i class="right fas fa-angle-left"></i></p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a href="/postulaciones" class="nav-link {{ request()->is('postulaciones') ? 'active' : '' }}">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>Pendientes</p>
+                                </a>
+                            </li>
+                            @if($authUser->esAdmin())
+                            <li class="nav-item">
+                                <a href="/postulaciones-rechazadas" class="nav-link {{ request()->is('postulaciones-rechazadas') ? 'active' : '' }}">
+                                    <i class="far fa-circle nav-icon text-danger"></i>
+                                    <p>Rechazadas</p>
+                                </a>
+                            </li>
+                            @endif
+                        </ul>
+                    </li>
+
+                    {{-- Coordinadores (solo Admin) --}}
+                    @if($authUser->esAdmin())
+                    @php $coordOpen = request()->is('coordinadores*'); @endphp
+                    <li class="nav-item has-treeview {{ $coordOpen ? 'menu-open' : '' }}">
+                        <a href="#" class="nav-link {{ $coordOpen ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-user-tie"></i>
+                            <p>Coordinadores <i class="right fas fa-angle-left"></i></p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a href="/coordinadores" class="nav-link {{ request()->is('coordinadores') ? 'active' : '' }}">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>Listar</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ route('usuarios.create') }}" class="nav-link">
+                                    <i class="far fa-plus-square nav-icon"></i>
+                                    <p>Nuevo</p>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    @endif
+
+                    {{-- Técnicos (Admin y Coordinador) --}}
+                    @if($authUser->esAdmin() || $authUser->esCoordinador())
+                    @php $tecOpen = request()->is('tecnicos*'); @endphp
+                    <li class="nav-item has-treeview {{ $tecOpen ? 'menu-open' : '' }}">
+                        <a href="#" class="nav-link {{ $tecOpen ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-user-cog"></i>
+                            <p>Técnicos <i class="right fas fa-angle-left"></i></p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a href="/tecnicos" class="nav-link {{ request()->is('tecnicos') ? 'active' : '' }}">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>Listar</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ route('usuarios.create') }}" class="nav-link">
+                                    <i class="far fa-plus-square nav-icon"></i>
+                                    <p>Nuevo</p>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    @endif
+
                     @endif {{-- fin @else (no incubado) --}}
 
                     @if($authUser->esAdmin())
-                    <li class="nav-item has-treeview {{ request()->is('usuarios*') || request()->is('roles*') || request()->is('municipios*') || request()->is('categorias*') ? 'menu-open' : '' }}">
-                        <a href="#" class="nav-link {{ request()->is('usuarios*') || request()->is('roles*') || request()->is('municipios*') || request()->is('categorias*') ? 'active' : '' }}">
+                    <li class="nav-item has-treeview {{ request()->is('usuarios*') || request()->is('roles*') || request()->is('categorias*') ? 'menu-open' : '' }}">
+                        <a href="#" class="nav-link {{ request()->is('usuarios*') || request()->is('roles*') || request()->is('categorias*') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-cog"></i>
                             <p>Administración <i class="right fas fa-angle-left"></i></p>
                         </a>
@@ -765,12 +869,6 @@
                                 <a href="/roles" class="nav-link {{ request()->is('roles*') ? 'active' : '' }}">
                                     <i class="far fa-circle nav-icon"></i>
                                     <p>Roles</p>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="/municipios" class="nav-link {{ request()->is('municipios*') ? 'active' : '' }}">
-                                    <i class="far fa-circle nav-icon"></i>
-                                    <p>Municipios</p>
                                 </a>
                             </li>
                             <li class="nav-item">
