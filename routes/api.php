@@ -8,7 +8,6 @@ use App\Http\Controllers\AuthController;
 // Controllers territoriales
 use App\Http\Controllers\RolController;
 use App\Http\Controllers\RegionController;
-use App\Http\Controllers\MunicipioController;
 use App\Http\Controllers\UsuarioController;
 
 // Controllers de Emprendimientos
@@ -47,10 +46,9 @@ Route::name('api.')->middleware('auth:sanctum')->group(function () {
         Route::apiResource('usuarios', UsuarioController::class);
     });
 
-    // === REGIONES Y MUNICIPIOS (Admin o Coordinador) ===
+    // === REGIONES (Admin o Coordinador) ===
     Route::middleware('role:' . Usuario::ROLE_ADMIN . ',' . Usuario::ROLE_COORDINADOR)->group(function () {
         Route::apiResource('regiones', RegionController::class);
-        Route::apiResource('municipios', MunicipioController::class);
     });
 
     // === EMPRENDIMIENTOS (Admin, Coordinador, Técnico) ===

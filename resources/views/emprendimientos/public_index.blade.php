@@ -42,14 +42,14 @@
                                         ? (filter_var($logoPath, FILTER_VALIDATE_URL) ? $logoPath : asset("storage/{$logoPath}"))
                                         : 'https://via.placeholder.com/400x220/ffb347/ffffff?text=Logo';
                                 @endphp
-                                <div class="project-badge mb-3">{{ $emprendimiento->proyecto->nombre_proyecto }}</div>
+                                <div class="project-badge mb-3">{{ $emprendimiento->region?->proyecto?->nombre_proyecto ?? '—' }}</div>
                                 <img src="{{ $logoUrl }}" alt="{{ $nombreEmprendimiento }}" class="img-fluid rounded mb-3">
                                 <h5>{{ $nombreEmprendimiento }}</h5>
                                 <p>{{ $emprendimiento->sector_rubro ?? 'Sector no disponible' }}</p>
                                 <div class="mb-2">
                                     <small class="text-muted">
                                         <i class="fas fa-map-marker-alt mr-1"></i>
-                                        {{ $emprendimiento->municipio->nombre_municipio }}, {{ $emprendimiento->municipio->region->nombre_region }}
+                                        {{ $emprendimiento->region?->nombre_region ?? 'Región no disponible' }}
                                     </small>
                                 </div>
                                 @if($emprendimiento->productos->count() > 0)

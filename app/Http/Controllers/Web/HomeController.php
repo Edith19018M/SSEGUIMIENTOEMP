@@ -17,17 +17,19 @@ class HomeController extends Controller
     public function showProyecto($id)
     {
         $proyecto = Proyecto::where('activo', true)->findOrFail($id);
-        $emprendimientos = $proyecto->getEmprendimientos()
-            ->with(['municipio.region', 'productos'])
+        $emprendimientos = $proyecto->emprendimientos()
+            ->where('es_idea', false)
+            ->with(['region', 'categoria'])
             ->get();
         return view('proyecto.show', compact('proyecto', 'emprendimientos'));
     }
 
     public function emprendimientos()
     {
-        $emprendimientos = Emprendimiento::whereHas('municipio.region', function ($query) {
-            $query->whereHas('proyecto', fn($q) => $q->where('activo', true));
-        })->with(['municipio.region', 'productos'])->get();
+        $emprendimientos = Emprendimiento::where('es_idea', false)
+            ->whereHas('region', function ($query) {
+                $query->whereHas('proyecto', fn($q) => $q->where('activo', true));
+            })->with(['region.proyecto', 'categoria'])->get();
         return view('emprendimientos.public_index', compact('emprendimientos'));
     }
 }

@@ -138,10 +138,7 @@
                                     @endif
                                 </td>
                                 <td>
-                                    {{ $emp->municipio?->nombre_municipio ?? '—' }}
-                                    @if($emp->municipio?->region)
-                                        / {{ $emp->municipio->region->nombre_region }}
-                                    @endif
+                                    {{ $emp->region?->nombre_region ?? '—' }}
                                 </td>
                                 <td>{{ $emp->emprendedores->count() }}</td>
                                 <td class="text-right">

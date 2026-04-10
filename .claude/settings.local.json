@@ -29,7 +29,10 @@
       "Bash(xargs grep:*)",
       "Bash(php -r \"require ''''vendor/autoload.php''''; echo ''''OK'''';\")",
       "Bash(find '/c/Users/HP/Downloads/semi saas seguimiento/SSEGUIMIENTOEMP/resources/views' -name perfil* -o -name mi-perfil* -o -name dashboard*)",
-      "Bash(xargs cat:*)"
+      "Bash(xargs cat:*)",
+      "Bash(grep \"^.*emprendimientos$\")",
+      "Bash(php -r \":*)",
+      "Bash(find '/c/Users/HP/Downloads/semi saas seguimiento/SSEGUIMIENTOEMP' -name *.json -o -name *.yaml -o -name *.yml)"
     ]
   }
 }

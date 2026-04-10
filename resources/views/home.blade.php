@@ -46,7 +46,7 @@
                 <a class="nav-link px-3" href="#inicio">Inicio</a>
                 <a class="nav-link px-3" href="#sobre-mi">Sobre nosotros</a>
                 <a class="nav-link px-3" href="#proyectos">Proyectos</a>
-                <a class="nav-link px-3" href="{{ route('emprendimientos.index') }}">Emprendimientos</a>
+                <a class="nav-link px-3" href="{{ route('emprendimientos.publico') }}">Emprendimientos</a>
                 <a class="nav-link px-3" href="#servicios">Servicios</a>
                 <a class="nav-link px-3" href="#contactos">Contactos</a>
             </nav>

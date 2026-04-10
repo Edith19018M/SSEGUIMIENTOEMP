@@ -57,7 +57,7 @@
             <nav class="d-none d-lg-flex align-items-center">
                 <a class="nav-link px-3" href="{{ route('home') }}">Inicio</a>
                 <a class="nav-link px-3" href="{{ route('home') }}#sobre-mi">Sobre mi</a>
-                <a class="nav-link px-3" href="{{ route('emprendimientos.index') }}">Blog</a>
+                <a class="nav-link px-3" href="{{ route('emprendimientos.publico') }}">Blog</a>
                 <a class="nav-link px-3" href="{{ route('home') }}#recursos">Recursos</a>
                 <a class="nav-link px-3" href="{{ route('home') }}#servicios">Servicios</a>
                 <a class="nav-link px-3" href="{{ route('home') }}#contactos">Contactos</a>
@@ -109,7 +109,7 @@
                                             <img src="{{ $logoUrl }}" alt="{{ $nombreEmprendimiento }}" class="project-image">
                                             <h3>{{ $nombreEmprendimiento }}</h3>
                                             <p class="mb-2 text-uppercase font-weight-bold">{{ $emprendimiento->sector_rubro ?? 'Sector no disponible' }}</p>
-                                            <p class="text-muted mb-0">{{ $emprendimiento->municipio?->nombre_municipio ?? 'Municipio no disponible' }}</p>
+                                            <p class="text-muted mb-0">{{ $emprendimiento->region?->nombre_region ?? 'Región no disponible' }}</p>
                                         </div>
                                         <a href="{{ route('preinscripcion.create') }}" class="btn btn-read mt-3">Seguir leyendo</a>
                                     </div>

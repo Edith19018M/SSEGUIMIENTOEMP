@@ -93,7 +93,7 @@ class AuthWebController extends Controller
         auth()->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        return redirect('/login')->with('success', 'Sesión cerrada correctamente.');
+        return redirect('/')->with('success', 'Sesión cerrada correctamente.');
     }
 
     public function showChangePassword()

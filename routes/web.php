@@ -34,7 +34,7 @@ $INCUBADO    = 'role:' . Usuario::ROLE_INCUBADO;
 // ===== PÁGINA PRINCIPAL (pública) =====
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/proyecto/{id}', [HomeController::class, 'showProyecto'])->name('proyecto.show');
-Route::get('/emprendimientos', [HomeController::class, 'emprendimientos'])->name('emprendimientos.index');
+Route::get('/emprendimientos-publico', [HomeController::class, 'emprendimientos'])->name('emprendimientos.publico');
 
 // ===== AUTH =====
 Route::get('/login', [AuthWebController::class, 'showLogin'])->name('login');
@@ -115,7 +115,7 @@ Route::middleware(['web.auth', 'check.status'])->group(function () use ($ADMIN, 
         // Técnico+ puede crear emprendimientos y sus usuarios asociados
         Route::get('/emprendimientos/create', [EmprendimientoWebController::class, 'create'])->middleware($TECNICO_UP);
         Route::post('/emprendimientos',       [EmprendimientoWebController::class, 'store'])->middleware($TECNICO_UP);
-        Route::get('/emprendimientos',        [EmprendimientoWebController::class, 'index']);
+        Route::get('/emprendimientos',        [EmprendimientoWebController::class, 'index'])->name('emprendimientos.index');
         // Wildcards después
         Route::get('/emprendimientos/{id}/edit', [EmprendimientoWebController::class, 'edit'])->middleware($ADMIN);
         Route::put('/emprendimientos/{id}',      [EmprendimientoWebController::class, 'update'])->middleware($ADMIN);
