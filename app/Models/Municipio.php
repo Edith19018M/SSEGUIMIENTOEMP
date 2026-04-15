@@ -21,20 +21,10 @@ class Municipio extends Model
     }
 
     /**
-     * Relación: Un municipio tiene muchos usuarios
+     * Relación: Un municipio tiene muchas preinscripciones
      */
-    public function usuarios(): HasMany
+    public function preinscripciones(): HasMany
     {
-        return $this->hasMany(Usuario::class, 'municipio_id', 'id_municipio');
+        return $this->hasMany(Preinscripcion::class, 'municipio_id', 'id_municipio');
     }
-
-    /**
-     * Relación: Un municipio tiene muchos emprendimientos
-     */
-    public function emprendimientos(): HasMany
-    {
-        return $this->hasMany(Emprendimiento::class, 'municipio_id', 'id_municipio');
-    }
-
-    // UnidadProductiva: no implementada aún; agregar modelo y migración cuando sea necesario.
 }

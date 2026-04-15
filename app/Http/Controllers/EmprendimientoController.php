@@ -14,7 +14,7 @@ class EmprendimientoController extends Controller
     {
         $emprendimientos = Emprendimiento::with([
             'categoria',
-            'municipio',
+            'region',
             'productos',
             'emprendedores',
             'formularios',
@@ -34,7 +34,7 @@ class EmprendimientoController extends Controller
         $validated = $request->validate([
             'nombre' => 'required|string|max:255',
             'categoria_id' => 'required|exists:categorias_emprendimiento,id_categoria',
-            'municipio_id' => 'required|exists:municipios,id_municipio',
+            'region_id' => 'required|exists:regiones,id_region',
             'estado_proceso' => 'sometimes|string|max:100',
             'direccion' => 'nullable|string|max:255',
             'sector_rubro' => 'nullable|string|max:100'
@@ -51,7 +51,7 @@ class EmprendimientoController extends Controller
     {
         $emprendimiento = Emprendimiento::with([
             'categoria',
-            'municipio',
+            'region',
             'productos',
             'emprendedores',
             'formularios',
@@ -73,7 +73,7 @@ class EmprendimientoController extends Controller
         $validated = $request->validate([
             'nombre' => 'sometimes|string|max:255',
             'categoria_id' => 'sometimes|exists:categorias_emprendimiento,id_categoria',
-            'municipio_id' => 'sometimes|exists:municipios,id_municipio',
+            'region_id' => 'sometimes|exists:regiones,id_region',
             'estado_proceso' => 'sometimes|string|max:100',
             'direccion' => 'nullable|string|max:255',
             'sector_rubro' => 'nullable|string|max:100'

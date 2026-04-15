@@ -60,7 +60,6 @@ class DatabaseSeeder extends Seeder
             'contraseña' => Hash::make('admin123'),
             'rol_id' => $rolAdmin->id_rol,
             'region_id' => $regionLaPaz->id_region,
-            'municipio_id' => $munLaPaz->id_municipio
         ]);
 
         Usuario::firstOrCreate([
@@ -70,7 +69,6 @@ class DatabaseSeeder extends Seeder
             'contraseña' => Hash::make('coord123'),
             'rol_id' => $rolCoordinador->id_rol,
             'region_id' => $regionCochabamba->id_region,
-            'municipio_id' => $munCochabamba->id_municipio
         ]);
 
         Usuario::firstOrCreate([
@@ -80,7 +78,6 @@ class DatabaseSeeder extends Seeder
             'contraseña' => Hash::make('tecnico123'),
             'rol_id' => $rolTecnico->id_rol,
             'region_id' => $regionLaPaz->id_region,
-            'municipio_id' => $munLaPaz->id_municipio
         ]);
 
         // === CREAR CATEGORÍAS DE EMPRENDIMIENTOS ===
@@ -101,7 +98,7 @@ class DatabaseSeeder extends Seeder
             'nombre' => 'TechBolivia App'
         ], [
             'categoria_id' => $catTecnologia->id_categoria,
-            'municipio_id' => $munLaPaz->id_municipio,
+            'region_id' => $regionLaPaz->id_region,
             'estado_proceso' => 'activo',
             'direccion' => 'Zona Miraflores, La Paz',
             'sector_rubro' => 'Desarrollo de Software'
@@ -111,7 +108,7 @@ class DatabaseSeeder extends Seeder
             'nombre' => 'Sabores del Valle'
         ], [
             'categoria_id' => $catAlimentos->id_categoria,
-            'municipio_id' => $munCochabamba->id_municipio,
+            'region_id' => $regionCochabamba->id_region,
             'estado_proceso' => 'activo',
             'direccion' => 'Mercado La Cancha, Cochabamba',
             'sector_rubro' => 'Gastronomía'

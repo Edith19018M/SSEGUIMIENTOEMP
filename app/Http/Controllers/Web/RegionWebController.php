@@ -22,10 +22,16 @@ class RegionWebController extends Controller
         return view('regiones.index', compact('regiones', 'proyectos'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
         $proyectos = Proyecto::orderBy('nombre_proyecto')->get();
-        return view('regiones.create', compact('proyectos'));
+        $proyectoSeleccionado = null;
+
+        if ($request->has('proyecto')) {
+            $proyectoSeleccionado = Proyecto::find($request->proyecto);
+        }
+
+        return view('regiones.create', compact('proyectos', 'proyectoSeleccionado'));
     }
 
     public function store(Request $request)

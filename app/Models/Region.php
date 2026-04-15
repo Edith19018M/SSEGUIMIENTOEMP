@@ -16,6 +16,11 @@ class Region extends Model
         return $this->belongsTo(Proyecto::class, 'id_proyecto', 'id_proyecto');
     }
 
+    public function municipios(): HasMany
+    {
+        return $this->hasMany(Municipio::class, 'id_region', 'id_region');
+    }
+
     public function usuarios(): HasMany
     {
         return $this->hasMany(Usuario::class, 'region_id', 'id_region');

@@ -21,7 +21,6 @@ class AuthController extends Controller
             'contraseña' => 'required|string|min:8|confirmed',
             'rol_id' => 'required|integer|exists:roles,id_rol',
             'region_id' => 'required|integer|exists:regiones,id_region',
-            'municipio_id' => 'required|integer|exists:municipios,id_municipio'
         ]);
 
         if ($validator->fails()) {
@@ -35,7 +34,6 @@ class AuthController extends Controller
                 'contraseña' => Hash::make($request->contraseña),
                 'rol_id' => $request->rol_id,
                 'region_id' => $request->region_id,
-                'municipio_id' => $request->municipio_id
             ]);
 
             $token = $usuario->createToken('auth_token')->plainTextToken;
@@ -43,7 +41,7 @@ class AuthController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Usuario registrado exitosamente',
-                'usuario' => $usuario->load('rol', 'region', 'municipio'),
+                'usuario' => $usuario->load('rol', 'region'),
                 'token' => $token
             ], 201);
 
@@ -95,7 +93,7 @@ class AuthController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Sesión iniciada correctamente',
-                'usuario' => $usuario->load('rol', 'region', 'municipio'),
+                'usuario' => $usuario->load('rol', 'region'),
                 'token' => $token
             ], 200);
 
@@ -117,7 +115,7 @@ class AuthController extends Controller
             $usuario = $request->user();
             return response()->json([
                 'success' => true,
-                'usuario' => $usuario->load('rol', 'region', 'municipio')
+                'usuario' => $usuario->load('rol', 'region')
             ], 200);
         } catch (\Exception $e) {
             Log::error('AuthController@me: ' . $e->getMessage());

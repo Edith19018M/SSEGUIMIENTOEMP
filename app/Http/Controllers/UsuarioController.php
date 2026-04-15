@@ -13,7 +13,7 @@ class UsuarioController extends Controller
      */
     public function index()
     {
-        $usuarios = Usuario::with(['rol', 'region', 'municipio'])->paginate(15);
+        $usuarios = Usuario::with(['rol', 'region'])->paginate(15);
         return response()->json($usuarios);
     }
 
@@ -28,7 +28,6 @@ class UsuarioController extends Controller
             'contraseña' => 'required|string|min:8',
             'rol_id' => 'required|exists:roles,id_rol',
             'region_id' => 'nullable|exists:regiones,id_region',
-            'municipio_id' => 'nullable|exists:municipios,id_municipio'
         ]);
 
         $validated['contraseña'] = Hash::make($validated['contraseña']);
@@ -42,7 +41,7 @@ class UsuarioController extends Controller
      */
     public function show($id)
     {
-        $usuario = Usuario::with(['rol', 'region', 'municipio'])->findOrFail($id);
+        $usuario = Usuario::with(['rol', 'region'])->findOrFail($id);
         return response()->json($usuario);
     }
 
@@ -59,7 +58,6 @@ class UsuarioController extends Controller
             'contraseña' => 'sometimes|string|min:8',
             'rol_id' => 'sometimes|exists:roles,id_rol',
             'region_id' => 'nullable|exists:regiones,id_region',
-            'municipio_id' => 'nullable|exists:municipios,id_municipio'
         ]);
 
         if (isset($validated['contraseña'])) {

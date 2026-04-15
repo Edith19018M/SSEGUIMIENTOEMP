@@ -23,14 +23,19 @@
                     </div>
                     <div class="form-group">
                         <label>Proyecto <span class="text-danger">*</span></label>
-                        <select name="id_proyecto" class="form-control @error('id_proyecto') is-invalid @enderror" required>
-                            <option value="">— Seleccionar proyecto —</option>
-                            @foreach($proyectos as $p)
-                                <option value="{{ $p->id_proyecto }}" {{ old('id_proyecto') == $p->id_proyecto ? 'selected' : '' }}>
-                                    {{ $p->nombre_proyecto }}
-                                </option>
-                            @endforeach
-                        </select>
+                        @if(isset($proyectoSeleccionado))
+                            <input type="text" class="form-control" value="{{ $proyectoSeleccionado->nombre_proyecto }}" readonly disabled>
+                            <input type="hidden" name="id_proyecto" value="{{ $proyectoSeleccionado->id_proyecto }}">
+                        @else
+                            <select name="id_proyecto" class="form-control @error('id_proyecto') is-invalid @enderror" required>
+                                <option value="">— Seleccionar proyecto —</option>
+                                @foreach($proyectos as $p)
+                                    <option value="{{ $p->id_proyecto }}" {{ old('id_proyecto') == $p->id_proyecto ? 'selected' : '' }}>
+                                        {{ $p->nombre_proyecto }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        @endif
                         @error('id_proyecto') <span class="invalid-feedback">{{ $message }}</span> @enderror
                     </div>
                     <div class="d-flex justify-content-between">
